@@ -1,6 +1,6 @@
 # Brokenegg 홈페이지
 
-[주식회사 브로큰에그(Brokenegg Inc.)](https://www.brokenegg.co.kr)의 공식 홈페이지 모노레포입니다.
+[주식회사 브로큰에그(Brokenegg Inc.)](https://brokenegg-brokenegg-app.vercel.app/ko)의 공식 홈페이지 모노레포입니다.
 
 > 정적인 3D 설계 데이터를 **살아 숨 쉬는 현실**로 전환하는 3D 그래픽스 소프트웨어 기업.
 > 3D 설계 파일에 물리 법칙과 상호작용 논리를 부여해 실제처럼 작동하는 가상 환경(XR·실시간 인터랙션)을 구축합니다.
@@ -111,7 +111,3 @@ Graphify로 생성한 지식 그래프가 `graphify-out/`에 있으며, 작업 �
 먼저 참고하면 토큰을 절약하며 맥락을 파악할 수 있습니다. (자세한 운영 규칙은 [`CLAUDE.md`](CLAUDE.md) 참고.)
 
 ---
-
-## 라이선스
-
-MIT
