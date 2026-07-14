@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { brotliDecompressSync } from 'node:zlib';
@@ -47,10 +47,19 @@ export async function GET(
   const root = resolveRoot();
   const rel = parts.join('/');
   const ext = path.extname(rel);
-  const filePath = path.join(root, rel);
-  const brPath = `${filePath}.br`;
   const fileName = parts[parts.length - 1];
   const baseUrl = `/godot/${parts.slice(0, -1).join('/')}`; // 예: /godot/poim
+
+  let filePath = path.join(root, rel);
+  let brPath = `${filePath}.br`;
+  // 모델 폴더에 없으면 공유 엔진(godot-assets/_shared)으로 폴백 — Worker 와 동일 규약.
+  if (!existsSync(filePath) && !existsSync(brPath)) {
+    const shared = path.join(root, '_shared', fileName);
+    if (existsSync(shared) || existsSync(`${shared}.br`)) {
+      filePath = shared;
+      brPath = `${shared}.br`;
+    }
+  }
 
   // 클라이언트가 br 을 받을 때만 사전압축본을 보낸다(콘텐츠 협상).
   const acceptsBr = (req.headers.get('accept-encoding') ?? '').includes('br');
@@ -76,17 +85,39 @@ export async function GET(
       const text = await readFile(filePath, 'utf8');
       // viewer_function.js 의 url 은 Godot HTTPRequest 가 파싱하므로 scheme+host 포함 전체 URL 이어야 한다.
       const absBase = `${req.nextUrl.origin}${baseUrl}/`; // 예: http://localhost:3000/godot/poim/
-      const patched =
-        fileName === 'viewer.js'
-          ? text
-              // wasm/pck 절대경로
-              .replace(/("executable":")([^"/][^"]*)(")/, `$1${baseUrl}/$2$3`)
-              // 엔진 인스턴스를 전역에 노출 → 위젯 언마운트 시 requestQuit() 로 정리(teardown).
-              .replace(
-                /const engine = new Engine\(GODOT_CONFIG\)/,
-                'const engine = (window.__godotEngine = new Engine(GODOT_CONFIG))',
-              )
-          : text.replace(/url:\s*""/, `url: "${absBase}"`);
+      let patched: string;
+      if (fileName === 'viewer.js') {
+        // 엔진(wasm) URL 과 pck URL 분리 — Worker 와 동일 규약:
+        // executable 은 모델별 엔진이 없으면 공유 경로(/godot/_shared/viewer) → 모델 간 브라우저 캐시 공유.
+        // mainPack 은 항상 모델별 pck (executable 기반 기본값 덮어씀).
+        const modelDir = path.join(root, ...parts.slice(0, -1));
+        const hasOwnEngine =
+          existsSync(path.join(modelDir, 'viewer.wasm')) ||
+          existsSync(path.join(modelDir, 'viewer.wasm.br'));
+        const engineBase = hasOwnEngine ? baseUrl : '/godot/_shared';
+        patched = text
+          .replace(
+            /("executable":")([^"/][^"]*)(")/,
+            `$1${engineBase}/$2$3,"mainPack":"${baseUrl}/viewer.pck"`,
+          )
+          // 엔진 인스턴스를 전역에 노출 → 위젯 언마운트 시 requestQuit() 로 정리(teardown).
+          .replace(
+            /const engine = new Engine\(GODOT_CONFIG\)/,
+            'const engine = (window.__godotEngine = new Engine(GODOT_CONFIG))',
+          );
+      } else {
+        patched = text.replace(/url:\s*""/, `url: "${absBase}"`);
+      }
+      // 프로덕션(upload-r2.mjs)과 동일: downloadFileLength 를 store-zip 실측 크기 상수로 덮어써
+      // 진행률용 zip 이중 다운로드를 없앤다(.br 서빙은 Content-Length 가 없어 원본 구현이 실패함).
+      if (fileName === 'viewer_function.js') {
+        const folder = path.join(root, ...parts.slice(0, -1));
+        const zip = readdirSync(folder).find((f) => f.endsWith('.zip'));
+        if (zip) {
+          const size = statSync(path.join(folder, zip)).size;
+          patched += `\n// (route.ts) 사전압축 서빙 호환 — 실측 크기 상수 제공.\nasync function downloadFileLength() { prograssbar.test("${size}"); }\n`;
+        }
+      }
       const headers = new Headers();
       headers.set('Content-Type', 'text/javascript');
       headers.set('Cache-Control', 'no-store'); // 치환본이라 캐시 금지

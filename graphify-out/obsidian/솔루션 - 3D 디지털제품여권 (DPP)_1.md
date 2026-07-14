@@ -1,17 +1,18 @@
 ---
-source_file: "wiki/디자인 시스템 - 페이지 레이아웃 패턴.md"
+source_file: "brokenegg-doc/wiki/핵심 기술 - 3D 웹뷰어 배포 아키텍처.md"
 type: "document"
-community: "위키 운영·MOC 2"
+community: "3D 웹뷰어 배포 아키텍처"
 tags:
   - graphify/document
   - graphify/EXTRACTED
-  - community/_MOC_2
+  - community/3D___
 ---
 
 # 솔루션 - 3D 디지털제품여권 (DPP)
 
 ## Connections
-- [[디자인 시스템 - 페이지 레이아웃 패턴]] - `references` [EXTRACTED]
-- [[인덱스 (MOC)]] - `references` [EXTRACTED]
+- [[QR별 개별 라우트 서빙]] - `conceptually_related_to` [EXTRACTED]
+- [[인덱스 (MOC)_1]] - `references` [EXTRACTED]
+- [[핵심 기술 - 3D 웹뷰어 배포 아키텍처]] - `references` [EXTRACTED]
 
-#graphify/document #graphify/EXTRACTED #community/_MOC_2
+#graphify/document #graphify/EXTRACTED #community/3D___

@@ -11,7 +11,9 @@ tags:
 # COOP/COEP cross-origin isolation
 
 ## Connections
+- [[Canvas 직접 마운트 (iframe 미사용)]] - `conceptually_related_to` [EXTRACTED]
 - [[Canvas 직접 마운트 임베드]] - `rationale_for` [EXTRACTED]
 - [[Single-thread 웹 익스포트]] - `rationale_for` [EXTRACTED]
+- [[Single-thread 웹 익스포트 (COOPCOEP 불필요)]] - `rationale_for` [EXTRACTED]
 
 #graphify/concept #graphify/EXTRACTED #community/3D___

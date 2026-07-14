@@ -15,6 +15,14 @@ workers/godot-viewer/
 ```
 
 키 규약: `r2://brokenegg-godot/<id>/<file>` → `https://<worker-host>/<id>/<file>`.
+저장 절감: 모델 간 동일한 엔진(viewer.js·viewer.wasm.br)은 **`_shared/` 키 한 벌**만 두고,
+`<id>/<file>` 이 없으면 `_shared/<file>` 로 폴백(모델별 파일이 있으면 그게 우선).
+씬 zip 은 store 재포장 + brotli(`<scene>.zip.br`)로 서빙 — 모델당 저장 42.4MB → **22.1MB**.
+
+전송 절감(모델 연속 관람): viewer.js 치환 시 `executable`(→wasm) 은 모델별 엔진이 없으면
+**공유 URL `/_shared/viewer`** 로, pck 는 `mainPack` 으로 **모델별 URL** 을 따로 준다.
+→ 모든 모델이 같은 wasm URL 을 쓰므로 **두 번째 모델부터 엔진 7.5MB 는 브라우저 캐시**(실측
+transferSize=0, 77ms). 사용자가 QR 을 연속 스캔할수록 이득.
 
 ---
 
@@ -36,14 +44,23 @@ npx wrangler r2 bucket create brokenegg-godot
 npx wrangler deploy
 ```
 
-## 에셋 업로드 (모델 추가/교체마다)
+## 에셋 업로드
 
 ```bash
-# brokenegg-app 디렉터리에서. (먼저 godot-assets/<id>/ 에 export + compress.mjs 로 .br 생성)
 cd apps/brokenegg-app
-node godot-assets/compress.mjs poim      # viewer.wasm/.pck → .br (이미 있으면 생략 가능)
-node godot-assets/upload-r2.mjs poim     # 서빙 5종을 R2 에 업로드
+
+# 최초 1회 (또는 엔진 교체 시): 공유 엔진 업로드
+node godot-assets/compress.mjs _shared     # viewer.wasm → .br
+node godot-assets/upload-r2.mjs --shared   # _shared/viewer.js·viewer.wasm.br
+
+# 모델 추가/교체마다
+node godot-assets/compress.mjs poim        # pck → .br, zip → store 재포장 + .br
+node godot-assets/upload-r2.mjs poim       # <id>/viewer_function.js(크기 굽기)·viewer.pck.br·<scene>.zip.br
 ```
+
+`upload-r2.mjs` 는 viewer_function.js 의 `downloadFileLength` 를 store-zip 실측 크기 상수로 덮어써
+업로드한다(원본은 진행률 총량을 얻으려고 zip 을 GET 한 번 더 받는 이중 다운로드 구조 + 사전압축
+서빙은 Content-Length 가 없어 실패하기 때문).
 
 ## Next.js 연결
 
@@ -64,13 +81,16 @@ cd apps/brokenegg-app && npx vercel env add NEXT_PUBLIC_GODOT_CDN_BASE productio
 
 ```bash
 WORKER=https://brokenegg-godot-viewer.<subdomain>.workers.dev
-# 1) br 이 chunked(Content-Length 없음)로 오는지 — transfer-encoding: chunked, content-encoding: br
+# 1) br 이 chunked(Content-Length 없음)로 오는지 — content-encoding: br (wasm 은 _shared 폴백)
 curl -sI -H "Accept-Encoding: br" "$WORKER/poim/viewer.wasm" | grep -iE "content-encoding|content-length|transfer-encoding|access-control"
+curl -sI -H "Accept-Encoding: br" "$WORKER/poim/poim_scene.zip" | grep -iE "content-encoding|content-length"
 # 2) viewer.js 가 executable 을 절대 URL 로 치환했는지
 curl -s "$WORKER/poim/viewer.js" | grep -o '"executable":"[^"]*"'
-# 3) viewer_function.js 의 url 이 전체 URL 인지
-curl -s "$WORKER/poim/viewer_function.js" | grep -o 'url:\s*"[^"]*"'
-# 4) 실제 렌더: 브라우저로 https://<vercel-app>/ko/viewer/poim
+# 3) viewer_function.js — url 전체 URL + downloadFileLength 크기 굽기
+curl -s "$WORKER/poim/viewer_function.js" | grep -oE 'url:\s*"[^"]*"|prograssbar.test\("[0-9]+"\)'
+# 4) 없는 id 판정: viewer_function.js 는 404, viewer.js 는 _shared 폴백이라 200 (정상)
+curl -s -o /dev/null -w "%{http_code}\n" -I "$WORKER/no-such-id/viewer_function.js"
+# 5) 실제 렌더: 브라우저로 https://<vercel-app>/ko/viewer/poim
 ```
 
 `content-length` 가 **없어야** 정상(있으면 Godot 로더 오버플로). `content-encoding: br` + `transfer-encoding: chunked` 조합이 맞다.

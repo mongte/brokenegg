@@ -1,14 +1,14 @@
 ---
 source_file: "brokenegg-doc/.obsidian/app.json"
 type: "code"
-community: "Obsidian 설정"
+community: "app.json"
 location: "L1"
 tags:
   - graphify/code
   - graphify/EXTRACTED
-  - community/Obsidian_
+  - community/appjson
 ---
 
 # app.json
 
-#graphify/code #graphify/EXTRACTED #community/Obsidian_
+#graphify/code #graphify/EXTRACTED #community/appjson

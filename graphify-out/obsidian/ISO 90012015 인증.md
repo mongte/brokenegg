@@ -1,7 +1,7 @@
 ---
 source_file: "brokenegg-doc/wiki/회사 개요.md"
 type: "concept"
-community: "회사·솔루션·포트폴리오"
+community: "회사·솔루션·제품"
 tags:
   - graphify/concept
   - graphify/EXTRACTED

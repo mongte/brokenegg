@@ -42,8 +42,15 @@
       "output_tokens": 0,
       "files": 0,
       "note": "no-op (gitignore된 PDF 삭제 감지, 변경 없음)"
+    },
+    {
+      "date": "2026-07-03T00:20:38.709876+00:00",
+      "input_tokens": 59000,
+      "output_tokens": 3756,
+      "files": 3,
+      "mode": "update"
     }
   ],
-  "total_input_tokens": 219000,
-  "total_output_tokens": 23009
+  "total_input_tokens": 278000,
+  "total_output_tokens": 26765
 }

@@ -1,11 +1,11 @@
 ---
 source_file: "brokenegg-doc/wiki/디자인 시스템 - 컴포넌트.md"
 type: "concept"
-community: "위키 운영·MOC"
+community: "위키 운영·카피"
 tags:
   - graphify/concept
   - graphify/EXTRACTED
-  - community/_MOC
+  - community/_
 ---
 
 # fsd-feature-sliced-design
@@ -13,4 +13,4 @@ tags:
 ## Connections
 - [[디자인 시스템 - 컴포넌트_1]] - `references` [EXTRACTED]
 
-#graphify/concept #graphify/EXTRACTED #community/_MOC
+#graphify/concept #graphify/EXTRACTED #community/_

@@ -8,6 +8,10 @@
  * 경로 규약:  https://<worker-host>/<id>/<file>   →  R2 key `<id>/<file>`
  *   예) https://godot.example/poim/viewer.wasm  →  r2: poim/viewer.wasm(.br)
  *
+ * 저장 절감: 모델 간 동일한 엔진 파일(viewer.js·viewer.wasm.br)은 `_shared/` 키 한 벌만 두고,
+ * `<id>/<file>` 이 없으면 `_shared/<file>` 로 폴백한다(모델별 파일이 있으면 그게 우선 — 엔진
+ * 버전이 다른 모델은 자기 키에 올리면 됨). 업로드 규약은 apps/brokenegg-app/godot-assets/upload-r2.mjs.
+ *
  * 핵심 제약(라우트 핸들러와 동일, 단일 출처: brokenegg-doc/wiki/핵심 기술 - 3D 웹뷰어 배포 아키텍처.md):
  *  1. brotli 사전압축본(.br)은 **Content-Length 를 생략(chunked)** 하고 보낸다.
  *     Godot 로더가 `new Uint8Array(Content-Length)` 로 버퍼를 미리 잡는데, 압축크기로 잡으면
@@ -40,11 +44,21 @@ function withCors(headers = new Headers()) {
   headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
   headers.set('Access-Control-Allow-Headers', '*');
   headers.set('Access-Control-Max-Age', '86400');
+  // cross-origin 이라 이 헤더가 없으면 Resource Timing 의 transferSize 등이 0 으로 마스킹됨(관측용).
+  headers.set('Timing-Allow-Origin', '*');
   return headers;
 }
 
 function notFound(key) {
   return new Response(`not found: ${key}`, { status: 404, headers: withCors() });
+}
+
+/** `<id>/<file>` 를 꺼내되 없으면 공유 엔진 `_shared/<file>` 로 폴백. */
+async function getWithSharedFallback(env, key) {
+  const obj = await env.BUCKET.get(key);
+  if (obj) return obj;
+  const fileName = key.slice(key.lastIndexOf('/') + 1);
+  return env.BUCKET.get(`_shared/${fileName}`);
 }
 
 export default {
@@ -70,22 +84,36 @@ export default {
 
     // ── viewer.js / viewer_function.js: 치환 후 서빙 (캐시 금지: 호스트별 치환본) ──
     if (fileName === 'viewer.js' || fileName === 'viewer_function.js') {
-      const obj = await env.BUCKET.get(key);
+      const obj = await getWithSharedFallback(env, key);
       if (!obj) return notFound(key);
       const text = await obj.text();
       const absBase = `${baseUrl}/`; // 예: https://host/poim/
-      const patched =
-        fileName === 'viewer.js'
-          ? text
-              // wasm/pck 를 항상 이 베이스에서 로드(상대경로 해석 깨짐 방지).
-              .replace(/("executable":")([^"/][^"]*)(")/, `$1${baseUrl}/$2$3`)
-              // 엔진 인스턴스를 전역에 노출 → 위젯 언마운트 teardown 에서 requestQuit().
-              .replace(
-                /const engine = new Engine\(GODOT_CONFIG\)/,
-                'const engine = (window.__godotEngine = new Engine(GODOT_CONFIG))',
-              )
-          // 씬이 poim_scene.zip 을 url+file+".zip" 로 HTTPRequest → 전체 URL 필요.
-          : text.replace(/url:\s*""/, `url: "${absBase}"`);
+      let patched;
+      if (fileName === 'viewer.js') {
+        // 엔진(wasm) URL 과 pck URL 을 분리한다:
+        // - executable(→wasm): 모델별 엔진이 없으면 **공유 URL(/_shared/viewer)** — 모든 모델이
+        //   같은 URL 을 쓰므로 두 번째 모델부터 브라우저 캐시 히트(7.5MB 전송 생략).
+        // - mainPack(→pck): 항상 모델별 URL (executable 기반 기본값 viewer.pck 를 덮어씀).
+        // 무압축 viewer.wasm 도 개별 엔진으로 인정 — 어드민 브라우저 업로드는 .br 를 못 만든다.
+        const modelPrefix = parts.slice(0, -1).join('/');
+        const hasOwnEngine =
+          !!(await env.BUCKET.head(`${modelPrefix}/viewer.wasm.br`)) ||
+          !!(await env.BUCKET.head(`${modelPrefix}/viewer.wasm`));
+        const engineBase = hasOwnEngine ? baseUrl : `${url.origin}/_shared`;
+        patched = text
+          .replace(
+            /("executable":")([^"/][^"]*)(")/,
+            `$1${engineBase}/$2$3,"mainPack":"${baseUrl}/viewer.pck"`,
+          )
+          // 엔진 인스턴스를 전역에 노출 → 위젯 언마운트 teardown 에서 requestQuit().
+          .replace(
+            /const engine = new Engine\(GODOT_CONFIG\)/,
+            'const engine = (window.__godotEngine = new Engine(GODOT_CONFIG))',
+          );
+      } else {
+        // 씬이 poim_scene.zip 을 url+file+".zip" 로 HTTPRequest → 전체 URL 필요.
+        patched = text.replace(/url:\s*""/, `url: "${absBase}"`);
+      }
       const headers = withCors();
       headers.set('Content-Type', 'text/javascript');
       headers.set('Cache-Control', 'no-store');
@@ -97,7 +125,12 @@ export default {
     // 압축크기로 버퍼를 잡아 오버플로 → identity TransformStream 으로 흘려보내 chunked(길이 미지정) 보장.
     const acceptsBr = (request.headers.get('accept-encoding') || '').includes('br');
     if (acceptsBr) {
-      const br = await env.BUCKET.get(`${key}.br`);
+      // 우선순위: <id>/file.br > <id>/file(무압축) > _shared/file.br > _shared/file.
+      // 모델에 무압축 개별본이 있는데 _shared 의 .br 로 건너뛰면 다른 엔진이 서빙된다 → 개별본 확인 후 폴백.
+      let br = await env.BUCKET.get(`${key}.br`);
+      if (!br && !(await env.BUCKET.head(key))) {
+        br = await env.BUCKET.get(`_shared/${fileName}.br`);
+      }
       if (br) {
         const headers = withCors();
         headers.set('Content-Type', CONTENT_TYPES[ext] ?? 'application/octet-stream');
@@ -114,8 +147,8 @@ export default {
       }
     }
 
-    // ── 폴백: 무압축 원본 (예: poim_scene.zip, 또는 br 미수락 클라이언트) ──
-    const obj = await env.BUCKET.get(key);
+    // ── 폴백: 무압축 원본 (예: 사전압축 대상이 아닌 파일) ──
+    const obj = await getWithSharedFallback(env, key);
     if (!obj) return notFound(key);
     const headers = withCors();
     headers.set('Content-Type', CONTENT_TYPES[ext] ?? 'application/octet-stream');

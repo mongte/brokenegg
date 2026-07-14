@@ -12,6 +12,7 @@ tags:
 
 ## Connections
 - [[PCK 파일 (Godot 리소스 묶음)]] - `conceptually_related_to` [EXTRACTED]
+- [[QR별 개별 라우트 서빙 (Next.js 16)]] - `conceptually_related_to` [EXTRACTED]
 - [[Single-thread 웹 익스포트 (COOPCOEP 불필요)]] - `conceptually_related_to` [INFERRED]
 - [[핵심 기술 - 3D 웹뷰어 배포 아키텍처]] - `references` [EXTRACTED]
 

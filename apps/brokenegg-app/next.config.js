@@ -25,6 +25,14 @@ const nextConfig = {
   // NOTE: Poim export 는 single-thread 빌드(GODOT_THREADS_ENABLED=false)라
   // COOP/COEP cross-origin isolation 이 불필요 → headers() 제거함.
   // 멀티스레드 export 를 쓰게 되면 /:locale/viewer/:path* 에 COOP:same-origin + COEP:require-corp 재추가.
+
+  // 어드민은 [locale] 하위에 있으므로(루트 layout 부재), 로케일 없는 /admin 진입을 기본 로케일로 보낸다.
+  async redirects() {
+    return [
+      { source: '/admin', destination: '/ko/admin', permanent: false },
+      { source: '/admin/:path*', destination: '/ko/admin/:path*', permanent: false },
+    ];
+  },
 };
 
 const plugins = [

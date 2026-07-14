@@ -2,7 +2,7 @@
 title: 인덱스 (MOC)
 tags: [index, moc]
 status: draft
-updated: 2026-06-24
+updated: 2026-07-03
 ---
 
 # 📚 위키 인덱스 (Map of Content)
@@ -13,6 +13,7 @@ updated: 2026-06-24
 - [[회사 개요]]  *(status: review — 회사소개서 PDF 기준 연혁·특허·인증·팀·고객사 반영)*
 - [[핵심 기술 - 3D 인터랙션 시뮬레이션 엔진]]
 - [[핵심 기술 - 3D 웹뷰어 배포 아키텍처]]  *(status: review — Godot×Next.js QR 뷰어 서빙)*
+- [[핵심 기술 - 어드민 (업로드·인증)]]  *(status: review — Supabase Auth 로그인 + R2 presigned 업로드 + QR·동적 뷰어)*
 - [[솔루션 - 3D 디지털제품여권 (DPP)]]
 - [[솔루션 - 산업안전위험 교육]]  *(status: review — 안전교육 PPT 기준 태블릿 3D 인터랙션·As-Is/To-Be·선행지표 반영)*
 - [[디지털 생태계]]

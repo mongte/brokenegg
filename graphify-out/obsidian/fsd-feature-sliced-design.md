@@ -1,11 +1,11 @@
 ---
 source_file: "wiki/디자인 시스템 - 컴포넌트.md"
 type: "document"
-community: "위키 운영·MOC 2"
+community: "디자인 시스템·컴포넌트"
 tags:
   - graphify/document
   - graphify/EXTRACTED
-  - community/_MOC_2
+  - community/_
 ---
 
 # fsd-feature-sliced-design
@@ -16,4 +16,4 @@ tags:
 - [[디자인 시스템 - 페이지 레이아웃 패턴]] - `references` [EXTRACTED]
 - [[목적 기반 세그먼트 명명 규칙]] - `references` [EXTRACTED]
 
-#graphify/document #graphify/EXTRACTED #community/_MOC_2
+#graphify/document #graphify/EXTRACTED #community/_

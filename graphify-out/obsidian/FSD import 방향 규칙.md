@@ -1,11 +1,11 @@
 ---
 source_file: "wiki/디자인 시스템 - 페이지 레이아웃 패턴.md"
 type: "rationale"
-community: "위키 운영·MOC 2"
+community: "디자인 시스템·컴포넌트"
 tags:
   - graphify/rationale
   - graphify/EXTRACTED
-  - community/_MOC_2
+  - community/_
 ---
 
 # FSD import 방향 규칙
@@ -15,4 +15,4 @@ tags:
 - [[fsd-public-api]] - `references` [EXTRACTED]
 - [[디자인 시스템 - 페이지 레이아웃 패턴]] - `conceptually_related_to` [EXTRACTED]
 
-#graphify/rationale #graphify/EXTRACTED #community/_MOC_2
+#graphify/rationale #graphify/EXTRACTED #community/_

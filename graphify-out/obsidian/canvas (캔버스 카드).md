@@ -1,7 +1,7 @@
 ---
 source_file: "wiki/디자인 시스템 - 디자인 토큰.md"
 type: "concept"
-community: "디자인 토큰·개요"
+community: "디자인 시스템·컴포넌트"
 tags:
   - graphify/concept
   - graphify/EXTRACTED
