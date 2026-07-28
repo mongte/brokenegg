@@ -49,6 +49,64 @@
   color: var(--text-muted);
 }
 
+.ctaStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ctaSecondary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #fff;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.ctaSecondary:hover {
+  transform: translateY(-1px);
+  border-color: #000;
+}
+
+.ctaIconMuted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #f4f4f4;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.ctaBodyDark {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ctaTitleDark {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ctaDescDark {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.ctaArrowDark {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
 .cta {
   display: flex;
   align-items: center;

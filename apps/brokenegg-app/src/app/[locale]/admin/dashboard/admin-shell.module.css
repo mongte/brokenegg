@@ -12,6 +12,18 @@
   padding: 4px 4px 40px;
 }
 
+/**
+ * 어드민 본문에서 새 탭으로 여는 공개/외부 링크는 검정 유지
+ * (브라우저 기본 파란/보라 visited 방지). 사이드바 내부 네비는 target 없음.
+ */
+.content a[target='_blank'],
+.content a[target='_blank']:link,
+.content a[target='_blank']:visited,
+.content a[target='_blank']:hover,
+.content a[target='_blank']:active {
+  color: #000;
+}
+
 @media (max-width: 768px) {
   .shell {
     flex-direction: column;

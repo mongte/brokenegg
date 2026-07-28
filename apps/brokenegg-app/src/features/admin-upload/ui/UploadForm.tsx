@@ -15,14 +15,15 @@ import {
   X,
   Loader2,
 } from 'lucide-react';
-import { buildViewerUrl } from '@/shared/config/admin';
+import { buildViewerUrl, resolveViewerSiteBase } from '@/shared/config/admin';
+import { storedNameForModelFile } from '../lib/model-upload-keys';
 import { presignUploadsAction, cleanupModelStaleVariantsAction } from '../model/actions';
 import { toQrDataUrl, slugify } from '../lib/qr';
 import styles from './upload-form.module.css';
 
 interface UploadFormProps {
   locale: string;
-  /** 뷰어 공개 URL 베이스 (서버 VIEWER_SITE_URL). */
+  /** 서버에서 해석한 뷰어 공개 URL 베이스 (환경별). */
   siteUrl: string;
 }
 
@@ -71,14 +72,6 @@ function expectedChecks(names: string[]) {
   ];
 }
 
-const isZip = (name: string) => name.toLowerCase().endsWith('.zip');
-
-/** 업로드 시 R2 에 저장될 파일명. zip 은 뷰어 id 로 `<id>_scene.zip` 강제. */
-function storedNameFor(fileName: string, id: string): string {
-  if (isZip(fileName) && id) return `${id}_scene.zip`;
-  return fileName;
-}
-
 function fmtSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -96,6 +89,8 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
   const [progress, setProgress] = useState<string | null>(null);
   const [result, setResult] = useState<GeneratedResult | null>(null);
   const [copied, setCopied] = useState(false);
+  /** 탭 origin 반영 (SITE_URL 미설정 시). 서버 siteUrl 로 시작. */
+  const [resolvedSiteUrl, setResolvedSiteUrl] = useState(siteUrl);
   const fileRef = useRef<HTMLInputElement>(null);
   const dirRef = useRef<HTMLInputElement>(null);
 
@@ -107,10 +102,20 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
     }
   }, []);
 
+  // 클라이언트: 명시 NEXT_PUBLIC_SITE_URL 없으면 현재 탭 origin (로컬 포트 등)
+  useEffect(() => {
+    setResolvedSiteUrl(
+      resolveViewerSiteBase({
+        NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+        requestOrigin: window.location.origin,
+      })
+    );
+  }, [siteUrl]);
+
   const effectiveId = slugify(idTouched ? id : slugify(name));
   const previewUrl = useMemo(
-    () => (effectiveId ? buildViewerUrl(siteUrl, locale, effectiveId) : ''),
-    [effectiveId, siteUrl, locale]
+    () => (effectiveId ? buildViewerUrl(resolvedSiteUrl, locale, effectiveId) : ''),
+    [effectiveId, resolvedSiteUrl, locale]
   );
 
   const totalBytes = files.reduce((s, f) => s + f.size, 0);
@@ -156,7 +161,7 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
     setPending(true);
     setProgress('업로드 URL 발급 중…');
     try {
-      const url = buildViewerUrl(siteUrl, locale, effectiveId);
+      const url = buildViewerUrl(resolvedSiteUrl, locale, effectiveId);
 
       // 1) presigned URL 발급 (권한·R2 확인은 서버에서).
       const presign = await presignUploadsAction(
@@ -204,7 +209,7 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
       } else {
         // R2 미설정/미발급 → 업로드 생략, URL·QR 만 생성.
         uploaded = files.map((f) => {
-          const stored = storedNameFor(f.name, effectiveId);
+          const stored = storedNameForModelFile(f.name, effectiveId);
           return { name: f.name, stored, key: `${effectiveId}/${stored}`, status: 'skipped' as const };
         });
         note = presign.error ?? 'R2 미설정 — 파일은 업로드되지 않았습니다.';
@@ -288,7 +293,14 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
           {previewUrl ? (
             <p className={styles.preview}>
               <span className={styles.previewLabel}>URL</span>
-              {previewUrl}
+              <a
+                href={previewUrl}
+                className={styles.previewLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {previewUrl}
+              </a>
             </p>
           ) : null}
         </div>
@@ -399,7 +411,7 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
           {files.length > 0 ? (
             <ul className={styles.fileList}>
               {files.map((f, i) => {
-                const stored = storedNameFor(f.name, effectiveId);
+                const stored = storedNameForModelFile(f.name, effectiveId);
                 const renamed = stored !== f.name;
                 return (
                   <li key={`${f.name}-${i}`} className={styles.fileItem}>
@@ -487,7 +499,14 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
             <img className={styles.qr} src={result.qr} alt={`${result.id} QR 코드`} />
 
             <div className={styles.urlRow}>
-              <code className={styles.url}>{result.url}</code>
+              <a
+                href={result.url}
+                className={styles.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {result.url}
+              </a>
               <button type="button" className={styles.iconBtn} onClick={copyUrl}>
                 {copied ? <Check size={15} /> : <Copy size={15} />}
               </button>

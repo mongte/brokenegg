@@ -2,40 +2,10 @@
 
 import { getAdminUser } from '@/features/admin-auth/model/session';
 import { deleteR2Object, hasR2Env, presignR2Put } from '@/shared/api/r2';
+import { sanitizeModelId } from '../lib/model-upload-keys';
+import { presignModelUploads } from '../lib/presign-model-uploads';
 import { SHARED_ALLOWED_FILES } from './shared-files';
-
-export interface PresignedUpload {
-  /** 사용자가 고른 원본 파일명 (클라이언트가 이 파일을 PUT). */
-  name: string;
-  /** R2 저장 키 `<id>/<storedName>`. */
-  key: string;
-  /** presigned PUT URL. */
-  url: string;
-}
-
-export interface PresignResult {
-  ok: boolean;
-  /** R2 환경변수 설정 여부. false 면 업로드는 건너뛰고 URL·QR 만 생성. */
-  r2: boolean;
-  uploads?: PresignedUpload[];
-  error?: string;
-}
-
-/** id 정규화(서버 방어) — URL/키에 안전한 문자만. */
-function sanitizeId(id: string): string {
-  return id
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9가-힣]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 64);
-}
-
-/** 업로드 시 R2 에 저장될 파일명. zip 은 뷰어 id 로 `<id>_scene.zip` 강제. */
-function storedNameFor(fileName: string, id: string): string {
-  if (fileName.toLowerCase().endsWith('.zip')) return `${id}_scene.zip`;
-  return fileName;
-}
+import type { PresignResult } from './presign-types';
 
 /**
  * 어드민이 고른 파일들에 대한 R2 presigned PUT URL 을 발급한다.
@@ -47,34 +17,14 @@ export async function presignUploadsAction(
   rawId: string,
   fileNames: string[]
 ): Promise<PresignResult> {
-  const user = await getAdminUser();
-  if (!user) return { ok: false, r2: hasR2Env(), error: '세션이 만료되었습니다. 다시 로그인하세요.' };
-
-  const id = sanitizeId(rawId);
-  if (!id) return { ok: false, r2: hasR2Env(), error: '뷰어 ID 가 비어 있습니다.' };
-  if (fileNames.length === 0) return { ok: false, r2: hasR2Env(), error: '파일이 없습니다.' };
-
-  if (!hasR2Env()) {
-    return {
-      ok: false,
-      r2: false,
-      error: 'R2 환경변수가 설정되지 않아 업로드를 건너뜁니다 (URL·QR 만 생성).',
-    };
-  }
-
-  try {
-    const uploads = await Promise.all(
-      fileNames.map(async (name) => {
-        const key = `${id}/${storedNameFor(name, id)}`;
-        const url = await presignR2Put(key);
-        return { name, key, url };
-      })
-    );
-    return { ok: true, r2: true, uploads };
-  } catch (e) {
-    console.error('[admin-upload] presign failed:', e);
-    return { ok: false, r2: true, error: 'presigned URL 생성에 실패했습니다.' };
-  }
+  return presignModelUploads(rawId, fileNames, {
+    getUser: async () => {
+      const user = await getAdminUser();
+      return user ? { id: user.id } : null;
+    },
+    hasR2: hasR2Env,
+    presignPut: (key) => presignR2Put(key),
+  });
 }
 
 /**
@@ -130,7 +80,7 @@ export async function cleanupModelStaleVariantsAction(
   if (!user) return { removed: [], error: '세션이 만료되었습니다.' };
   if (!hasR2Env()) return { removed: [] };
 
-  const id = sanitizeId(rawId);
+  const id = sanitizeModelId(rawId);
   if (!id) return { removed: [] };
 
   const uploaded = new Set(storedNames);

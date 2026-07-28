@@ -1,4 +1,19 @@
-import { LayoutDashboard, Upload, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, Library, Upload, type LucideIcon } from 'lucide-react';
+import {
+  buildViewerUrl,
+  getViewerSiteUrl,
+  resolveViewerSiteBase,
+  PROD_VIEWER_SITE_URL,
+  LOCAL_VIEWER_SITE_URL,
+} from './viewer-site-url';
+
+export {
+  buildViewerUrl,
+  getViewerSiteUrl,
+  resolveViewerSiteBase,
+  PROD_VIEWER_SITE_URL,
+  LOCAL_VIEWER_SITE_URL,
+};
 
 /** 어드민 좌측 사이드바 메뉴. href 는 런타임에 locale 을 끼워 만든다. */
 export interface AdminNavChild {
@@ -18,6 +33,7 @@ export interface AdminNavItem {
 
 export const adminNav: AdminNavItem[] = [
   { label: '대시보드', segment: '', icon: LayoutDashboard },
+  { label: '스토어 목록', segment: 'models', icon: Library },
   {
     label: '업로드',
     segment: 'upload',
@@ -35,14 +51,7 @@ export function adminHref(locale: string, segment: string): string {
 }
 
 /**
- * QR 이 가리킬 뷰어 URL 의 베이스.
- * 서버: NEXT_PUBLIC_SITE_URL → 폴백 prod 도메인. 클라이언트는 window.origin 우선.
+ * 모듈 로드 시점 스냅샷. 페이지에서는 getViewerSiteUrl(requestOrigin) 권장.
+ * 로컬 unset → localhost (더 이상 prod 고정 아님).
  */
-export const VIEWER_SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://brokenegg.co.kr'
-).replace(/\/$/, '');
-
-/** /<locale>/viewer/<id> 형식의 공개 뷰어 URL 을 만든다. */
-export function buildViewerUrl(base: string, locale: string, id: string): string {
-  return `${base.replace(/\/$/, '')}/${locale}/viewer/${id}`;
-}
+export const VIEWER_SITE_URL = getViewerSiteUrl();

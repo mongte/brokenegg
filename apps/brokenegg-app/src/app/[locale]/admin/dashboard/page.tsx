@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { Upload, QrCode, FileBox, ArrowRight } from 'lucide-react';
+import { Upload, Library, FileBox, ArrowRight, Boxes } from 'lucide-react';
 import { getAdminUser } from '@/features/admin-auth/model/session';
+import { listStoreModelsAction } from '@/features/admin-upload/model/list-actions';
 import { adminHref } from '@/shared/config/admin';
 import styles from './dashboard.module.css';
 
@@ -14,6 +15,10 @@ export default async function AdminDashboardPage({
   const { locale } = await params;
   const user = await getAdminUser();
   const uploadHref = adminHref(locale, 'upload');
+  const modelsHref = adminHref(locale, 'models');
+  const listing = await listStoreModelsAction();
+  const modelCount = listing.ok ? listing.models.length : null;
+  const sharedCount = listing.ok ? listing.shared.length : null;
 
   return (
     <div>
@@ -28,42 +33,63 @@ export default async function AdminDashboardPage({
         <div className={styles.stat}>
           <FileBox size={18} />
           <div>
-            <span className={styles.statValue}>—</span>
+            <span className={styles.statValue}>
+              {modelCount === null ? '—' : modelCount}
+            </span>
             <span className={styles.statLabel}>업로드된 모델</span>
           </div>
         </div>
         <div className={styles.stat}>
-          <QrCode size={18} />
+          <Boxes size={18} />
           <div>
-            <span className={styles.statValue}>—</span>
-            <span className={styles.statLabel}>생성된 QR</span>
+            <span className={styles.statValue}>
+              {sharedCount === null ? '—' : sharedCount}
+            </span>
+            <span className={styles.statLabel}>공통 엔진 파일</span>
           </div>
         </div>
         <div className={styles.stat}>
           <Upload size={18} />
           <div>
-            <span className={styles.statValue}>준비됨</span>
-            <span className={styles.statLabel}>업로드 도구</span>
+            <span className={styles.statValue}>{listing.r2 ? '연결됨' : '미설정'}</span>
+            <span className={styles.statLabel}>R2 스토어</span>
           </div>
         </div>
       </section>
 
-      <Link href={uploadHref} className={styles.cta}>
-        <span className={styles.ctaIcon}>
-          <Upload size={18} />
-        </span>
-        <span className={styles.ctaBody}>
-          <span className={styles.ctaTitle}>새 모델 업로드 & QR 생성</span>
-          <span className={styles.ctaDesc}>
-            파일·이름을 입력하면 뷰어 URL 과 QR 코드를 자동 생성합니다.
+      <div className={styles.ctaStack}>
+        <Link href={modelsHref} className={styles.ctaSecondary}>
+          <span className={styles.ctaIconMuted}>
+            <Library size={18} />
           </span>
-        </span>
-        <ArrowRight size={18} className={styles.ctaArrow} />
-      </Link>
+          <span className={styles.ctaBodyDark}>
+            <span className={styles.ctaTitleDark}>스토어 목록 보기</span>
+            <span className={styles.ctaDescDark}>
+              공통 엔진과 개별 3D 모델(id)을 R2 에서 확인합니다.
+            </span>
+          </span>
+          <ArrowRight size={18} className={styles.ctaArrowDark} />
+        </Link>
 
-      <p className={styles.note}>
-        ℹ️ 통계 수치와 실제 Cloudflare R2 업로드 연동은 다음 단계입니다(현재는 화면·준비 작업).
-      </p>
+        <Link href={uploadHref} className={styles.cta}>
+          <span className={styles.ctaIcon}>
+            <Upload size={18} />
+          </span>
+          <span className={styles.ctaBody}>
+            <span className={styles.ctaTitle}>새 모델 업로드 & QR 생성</span>
+            <span className={styles.ctaDesc}>
+              파일·이름을 입력하면 뷰어 URL 과 QR 코드를 자동 생성합니다.
+            </span>
+          </span>
+          <ArrowRight size={18} className={styles.ctaArrow} />
+        </Link>
+      </div>
+
+      {!listing.ok && (
+        <p className={styles.note}>
+          ℹ️ {listing.error}
+        </p>
+      )}
     </div>
   );
 }

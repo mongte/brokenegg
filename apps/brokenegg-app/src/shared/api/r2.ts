@@ -1,5 +1,11 @@
 import 'server-only';
 import { AwsClient } from 'aws4fetch';
+import {
+  parseListObjectsContents,
+  type R2ObjectMeta,
+} from './r2-list-parse';
+
+export type { R2ObjectMeta } from './r2-list-parse';
 
 /**
  * Cloudflare R2 (S3 호환) presigned PUT URL 생성 — 서버 전용.
@@ -44,6 +50,58 @@ export async function presignR2Put(key: string, expiresSeconds = 600): Promise<s
     aws: { signQuery: true },
   });
   return signed.url;
+}
+
+function parseXmlTag(xml: string, tag: string): string[] {
+  const re = new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g');
+  const out: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(xml)) !== null) out.push(m[1]);
+  return out;
+}
+
+/**
+ * 버킷 객체 목록 (S3 ListObjectsV2). 페이지네이션 따라가며 maxObjects 까지.
+ * 키 규약 전제 없음 — 호출 측에서 groupStoreObjects 로 나눈다.
+ */
+export async function listR2Objects(options?: {
+  prefix?: string;
+  maxObjects?: number;
+  pageSize?: number;
+}): Promise<R2ObjectMeta[]> {
+  if (!hasR2Env()) {
+    throw new Error('R2 env is not configured');
+  }
+
+  const maxObjects = options?.maxObjects ?? 2000;
+  const pageSize = Math.min(options?.pageSize ?? 1000, 1000);
+  const client = r2Client();
+  const base = `${r2Endpoint()}/${r2Bucket()}`;
+  const collected: R2ObjectMeta[] = [];
+  let continuation: string | undefined;
+
+  do {
+    const params = new URLSearchParams({
+      'list-type': '2',
+      'max-keys': String(pageSize),
+    });
+    if (options?.prefix) params.set('prefix', options.prefix);
+    if (continuation) params.set('continuation-token', continuation);
+
+    const res = await client.fetch(`${base}?${params.toString()}`, { method: 'GET' });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      throw new Error(`R2 ListObjectsV2 failed: HTTP ${res.status} ${body.slice(0, 200)}`);
+    }
+    const xml = await res.text();
+    collected.push(...parseListObjectsContents(xml));
+
+    const truncated = parseXmlTag(xml, 'IsTruncated')[0]?.toLowerCase() === 'true';
+    continuation = truncated ? parseXmlTag(xml, 'NextContinuationToken')[0] : undefined;
+    if (collected.length >= maxObjects) break;
+  } while (continuation);
+
+  return collected.slice(0, maxObjects);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { UploadForm } from '@/features/admin-upload';
-import { VIEWER_SITE_URL } from '@/shared/config/admin';
+import { getViewerSiteUrlFromRequest } from '@/shared/config/viewer-site-url-server';
 import styles from './upload-page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +10,7 @@ export default async function AdminUploadPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const siteUrl = await getViewerSiteUrlFromRequest();
 
   return (
     <div>
@@ -21,7 +22,7 @@ export default async function AdminUploadPage({
         </p>
       </header>
 
-      <UploadForm locale={locale} siteUrl={VIEWER_SITE_URL} />
+      <UploadForm locale={locale} siteUrl={siteUrl} />
     </div>
   );
 }

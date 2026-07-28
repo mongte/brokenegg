@@ -79,6 +79,23 @@
   flex-shrink: 0;
 }
 
+.previewLink {
+  color: #000;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.previewLink:link,
+.previewLink:visited,
+.previewLink:hover,
+.previewLink:active {
+  color: #000;
+}
+
+.previewLink:hover {
+  text-decoration: underline;
+}
+
 .fileInput {
   display: none;
 }
@@ -435,8 +452,20 @@
   flex: 1;
   font-size: 11.5px;
   word-break: break-all;
-  color: var(--text-main);
+  color: #000;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-decoration: none;
+}
+
+.url:link,
+.url:visited,
+.url:hover,
+.url:active {
+  color: #000;
+}
+
+.url:hover {
+  text-decoration: underline;
 }
 
 .iconBtn {
