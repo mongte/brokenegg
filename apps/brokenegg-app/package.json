@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "test:unit": "tsx --test src/features/admin-upload/lib/*.test.ts src/shared/api/r2-list-parse.test.ts src/shared/config/admin-viewer-url.test.ts src/shared/config/viewer-site-url.test.ts",
+    "test:unit": "tsx --test src/features/admin-upload/lib/*.test.ts src/shared/api/r2-list-parse.test.ts src/shared/config/admin-viewer-url.test.ts src/shared/config/viewer-site-url.test.ts src/features/admin-upload/lib/r2-storage-usage.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },
