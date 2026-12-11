@@ -1,0 +1,6 @@
+#!/bin/bash
+# bcur — 브로큰에그 위키 정리 상주 시스템 CLI 래퍼. ~/.local/bin/bcur 심링크로 불려도 실제 위치를 찾아 src/cli.ts 를 실행한다.
+set -e
+self="$(readlink -f "$0" 2>/dev/null || python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$0")"
+if [ -z "$self" ]; then self="$0"; fi
+exec "${BCUR_BUN_BIN:-/opt/homebrew/bin/bun}" "$(dirname "$self")/../src/cli.ts" "$@"

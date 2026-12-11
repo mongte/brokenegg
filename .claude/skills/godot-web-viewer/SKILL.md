@@ -65,9 +65,10 @@ Godot 4 웹 익스포트(viewer.wasm/pck/js)를 brokenegg-app에 QR별 라우트
 ## 4. 마무리 — 위키 동기화 (지속 업데이트)
 - 새로 검증/확정된 사실 → `핵심 기술 - 3D 웹뷰어 배포 아키텍처.md`의 해당 섹션·§8 체크박스 갱신, `updated` 날짜 수정.
 - 결정이 바뀌면 이 SKILL.md의 §1·§2도 함께 수정(둘이 어긋나지 않게).
+- 찾기는 `bwiki find 뷰어 <낱말>` · `bwiki section "핵심 기술 - 3D 웹뷰어 배포 아키텍처" <절 제목>`(허브 노트를 통째로 읽지 않는다. 초기 가설·비용 모델은 하위 노트 `… - 초기 리서치 가설`·`… - 비용 모델과 용어`). 하위 에이전트로 돌 때는 노트를 직접 고치지 않고 보고 끝 `### 위키 제안` 블록에 남긴다 — SubagentStop 훅이 상주 정리 에이전트(bcur) inbox 로 옮긴다(스킬 `brokenegg-wiki` 4절).
 - 그래프 재인덱싱은 **선택**. 정식 지식 지도는 **repo 루트의 `graphify-out/`**(프로젝트 모드 컨벤션)이며, 갱신은 **반드시 repo 루트에서** `/graphify ./brokenegg-doc --update`(루트 CLAUDE.md "운영" 참조 — doc 시맨틱 추출이라 API 키 필요).
   - ⚠️ 키 없는 `graphify update ./brokenegg-doc`는 `brokenegg-doc/graphify-out`에 **별도 stray를 만들 뿐 정식 루트 그래프를 갱신하지 않는다** → 쓰지 말 것.
-  - 안 돌려도 됨: 위키 노트는 MOC·위키링크로 탐색 가능(루트 CLAUDE.md "그래프가 아직 없을 때" 폴백).
+  - 안 돌려도 됨: 노트 찾기는 `bwiki` 색인이 맡는다(bcur 가 사이클마다 다시 만든다).
 
 ## 하지 말 것 (실측 함정)
 - **사전압축 `.br` 을 `Content-Length` 와 함께 서빙** → Godot 로더 버퍼 오버플로("Failed loading file"). 반드시 chunked(Content-Length 생략).

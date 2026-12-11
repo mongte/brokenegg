@@ -61,3 +61,6 @@ out
 brokenegg-doc
 graphify-out
 brokenegg-doc/raw/*.pptx
+
+# 위키 정리 상주 시스템(bcur) 런타임: vault git·inbox·보고서·로그 (코드는 .claude/wiki-curator)
+.wiki-curator/

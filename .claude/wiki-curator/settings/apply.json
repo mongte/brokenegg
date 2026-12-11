@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "TodoWrite",
+      "ToolSearch",
+      "Bash",
+      "Edit",
+      "Write",
+      "MultiEdit"
+    ],
+    "deny": [
+      "Workflow",
+      "RemoteTrigger",
+      "CronCreate",
+      "CronDelete",
+      "PushNotification",
+      "SendMessage",
+      "EnterWorktree",
+      "ExitWorktree",
+      "DesignSync",
+      "Artifact",
+      "ArtifactComments",
+      "ArtifactData",
+      "mcp__claude_ai_Gmail",
+      "mcp__claude_ai_Google_Drive",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude_ai_Notion",
+      "mcp__claude_ai_Claude_Docs",
+      "mcp__claude-in-chrome",
+      "mcp__plugin_vercel_vercel",
+      "mcp__supabase",
+      "mcp__easel",
+      "mcp__claude-artifacts",
+      "mcp__linear-server",
+      "mcp__claude_ai_Slack",
+      "Agent",
+      "Task",
+      "Skill",
+      "WebFetch",
+      "WebSearch",
+      "mcp__context7",
+      "NotebookEdit"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/mongte/github/brokenegg/.claude/wiki-curator/bin/guard-hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

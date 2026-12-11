@@ -55,7 +55,7 @@ description: 브로큰에그 홈페이지(apps/brokenegg-app)의 확립된 디�
 
 ### 4. 콘텐츠
 - 카피는 `wiki/`(랜딩 페이지 카피·메인 카피·해당 솔루션 노트)에서 가져온다.
-- 위키에 없는 사실은 **추측 금지** → placeholder로 두고 사용자에게 확인하거나, 새 카피가 필요하면 `brokenegg-doc/wiki/`에 `status: review` 노트로 추가하고 MOC에 링크.
+- 위키에 없는 사실은 **추측 금지** → placeholder로 두고 사용자에게 확인하거나, 새 카피가 필요하면 `brokenegg-doc/wiki/`에 `status: review` 노트(`type: copy`, `summary` 필수)로 추가한다. MOC 줄은 더하지 않는다(`색인/` 이 frontmatter 에서 만든다). 하위 에이전트로 돌 때는 노트를 직접 만들지 않고 보고 끝 `### 위키 제안` 블록에 남긴다(스킬 `brokenegg-wiki` 4절).
 - 라우트/뷰에 `metadata`(title/description) 설정. 공통값은 `src/shared/config/site.ts`.
 
 ### 5. 검증 (필수)
@@ -65,7 +65,7 @@ description: 브로큰에그 홈페이지(apps/brokenegg-app)의 확립된 디�
 
 ### 6. 마무리
 - [[디자인 시스템 - 페이지 레이아웃 패턴]]의 "완료 체크리스트" 항목을 점검해 보고.
-- 디자인 시스템 자체를 바꾼 경우(새 토큰/공통 컴포넌트)에만 해당 위키 노트와 MOC를 갱신.
+- 디자인 시스템 자체를 바꾼 경우(새 토큰/공통 컴포넌트)에만 해당 위키 노트를 갱신(`updated`·`summary` 맞춤, MOC 는 「빨리 찾기」 문구가 필요할 때만). 하위 에이전트면 `### 위키 제안` 블록으로 남긴다 — SubagentStop 훅이 상주 정리 에이전트(bcur) inbox 로 옮긴다.
 
 ## 하지 말 것
 - 랜딩과 다른 톤/컬러/그림자 카드 UI 도입.
