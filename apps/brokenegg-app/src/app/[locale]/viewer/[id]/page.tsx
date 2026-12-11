@@ -17,6 +17,15 @@ const ASSET_FOLDER_ALIASES: Record<string, string> = {};
  */
 const CDN_BASE = process.env.NEXT_PUBLIC_GODOT_CDN_BASE?.replace(/\/$/, '');
 
+/**
+ * 고객 납품용 QR 뷰어는 검색에 노출하지 않는다(링크를 받은 사람만 보는 URL).
+ * robots.txt 로 막지 않는 이유: 크롤링을 막으면 이 noindex 를 읽지 못해
+ * 외부에 링크된 URL 이 내용 없이 색인될 수 있다.
+ */
+export const metadata = {
+  robots: { index: false, follow: false },
+};
+
 // 매 요청마다 에셋 존재를 확인 → 어드민 업로드만으로 새 id 가 즉시 동작(재배포 불필요).
 export const dynamic = 'force-dynamic';
 

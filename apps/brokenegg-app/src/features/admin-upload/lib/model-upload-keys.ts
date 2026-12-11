@@ -16,6 +16,38 @@ export function sanitizeModelId(rawId: string): string {
     .slice(0, 64);
 }
 
+/**
+ * 뷰어 id 를 추측할 수 없게 붙이는 랜덤 접미사 길이.
+ * 36^10 ≈ 3.6×10^15 (≈52비트) — 고객사명만 알아서는 다른 고객 뷰어 URL 을 찾을 수 없게 한다.
+ */
+export const VIEWER_ID_SUFFIX_LENGTH = 10;
+const SUFFIX_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+/**
+ * 암호학적 난수로 [a-z0-9] 접미사 생성. (Web Crypto — 브라우저·Node 공용)
+ * 252 = 36×7 미만 바이트만 써서 모듈로 편향을 없앤다.
+ */
+export function randomIdSuffix(length = VIEWER_ID_SUFFIX_LENGTH): string {
+  let out = '';
+  while (out.length < length) {
+    const bytes = crypto.getRandomValues(new Uint8Array(length * 2));
+    for (const b of bytes) {
+      if (b < 252 && out.length < length) out += SUFFIX_ALPHABET[b % 36];
+    }
+  }
+  return out;
+}
+
+/**
+ * `<정규화된 base>-<suffix>` 를 만든다. sanitize 의 64자 제한 안에 접미사가 온전히 남도록 base 를 자른다.
+ * base 가 비면 접미사만 쓴다.
+ */
+export function withRandomSuffix(rawBase: string, suffix: string): string {
+  const max = 64 - suffix.length - 1;
+  const base = sanitizeModelId(rawBase).slice(0, max).replace(/-+$/g, '');
+  return base ? `${base}-${suffix}` : suffix;
+}
+
 /** 업로드 시 R2 에 저장될 파일명. zip 은 뷰어 id 로 `<id>_scene.zip` 강제. */
 export function storedNameForModelFile(fileName: string, id: string): string {
   if (fileName.toLowerCase().endsWith('.zip')) return `${id}_scene.zip`;

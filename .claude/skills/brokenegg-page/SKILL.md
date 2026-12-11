@@ -36,7 +36,7 @@ description: 브로큰에그 홈페이지(apps/brokenegg-app)의 확립된 디�
 ### 2. FSD 배치 (반드시 준수)
 | 만들 것 | 위치 |
 |---|---|
-| Next 라우트 | `src/app/<route>/page.tsx` — view만 렌더하도록 얇게 |
+| Next 라우트 | `src/app/[locale]/<route>/page.tsx` — **반드시 `[locale]` 하위**(next-intl). `generateMetadata`(`buildMetadata`) + `await params` 후 `setRequestLocale(locale)` + view 렌더만. 기존 `about`/`cases` 라우트 패턴 복사 |
 | 화면 조립 | `src/views/<name>/ui/<Name>Page.tsx` + `src/views/<name>/index.ts` |
 | 페이지 전용 블록 | 해당 view 내부 (여러 페이지 재사용 시 `src/widgets/`로 승격) |
 | 새 도메인 명사 | `src/entities/<name>` (model/ui + index.ts) |
@@ -47,16 +47,17 @@ description: 브로큰에그 홈페이지(apps/brokenegg-app)의 확립된 디�
 - `SiteHeader`/`SiteFooter`는 새로 만들지 말고 `@/widgets/site-header`·`@/widgets/site-footer` 재사용.
 
 ### 3. 스타일 규칙
-- **기존 `global.css` 클래스를 최대한 재사용**(.canvas/.hero/.section-tag/.section-header/.problem-grid/.btn/.badge ...).
-- 부족하면 `global.css`에 클래스를 추가하되 **반드시 토큰 사용**: `var(--text-main/-muted/--border/--accent-bg/--radius-* /--font-*)`. 하드코딩 색/픽셀 반경 금지.
+- **셸·공용 클래스는 `global.css` 재사용**(.canvas/.hero/.section-tag/.section-header/.problem-grid/.btn/.badge ...).
+- **새 블록/위젯 전용 스타일은 해당 슬라이스에 CSS Module**(`ui/<name>.module.css`, 예: `widgets/company-history`)로 둔다 — "CSS Modules 전환" 이후 컨벤션. `global.css` 에 새 클래스 추가는 여러 페이지가 공유하는 전역 패턴일 때만.
+- 어느 쪽이든 **반드시 토큰 사용**: `var(--text-main/-muted/--border/--accent-bg/--radius-* /--font-*)`. 하드코딩 색/픽셀 반경 금지.
 - 모노크롬 유지(액센트 컬러 도입 금지). 강조는 굵기·크기·세리프·여백.
 - 마이크로 라벨은 대문자·700·letter-spacing. 섹션 좌우 패딩 40px, 경계 `border-top:1px solid var(--border)`.
 - 반응형: 1024px에서 다열 그리드가 1열로 붕괴하도록(기존 미디어쿼리 패턴 따름).
 
 ### 4. 콘텐츠
-- 카피는 `wiki/`(랜딩 페이지 카피·메인 카피·해당 솔루션 노트)에서 가져온다.
+- 카피는 `wiki/`(랜딩 페이지 카피·메인 카피·해당 솔루션 노트)에서 가져와 **`messages/ko.json`·`en.json` 에 next-intl 키로 추가**하고, view/위젯에서 `useTranslations('<네임스페이스>')` 로 읽는다(JSX 하드코딩 문자열 금지). en 번역이 확정 안 됐으면 ko 값으로 채우고 사용자에게 알린다.
 - 위키에 없는 사실은 **추측 금지** → placeholder로 두고 사용자에게 확인하거나, 새 카피가 필요하면 `brokenegg-doc/wiki/`에 `status: review` 노트(`type: copy`, `summary` 필수)로 추가한다. MOC 줄은 더하지 않는다(`색인/` 이 frontmatter 에서 만든다). 하위 에이전트로 돌 때는 노트를 직접 만들지 않고 보고 끝 `### 위키 제안` 블록에 남긴다(스킬 `brokenegg-wiki` 4절).
-- 라우트/뷰에 `metadata`(title/description) 설정. 공통값은 `src/shared/config/site.ts`.
+- 메타데이터는 `generateMetadata` + `buildMetadata(locale, '<key>', '/<route>')`(`src/shared/seo`) 패턴. 공통값은 `src/shared/config/site.ts`.
 
 ### 5. 검증 (필수)
 - `cd apps/brokenegg-app && npx tsc --noEmit -p tsconfig.json`

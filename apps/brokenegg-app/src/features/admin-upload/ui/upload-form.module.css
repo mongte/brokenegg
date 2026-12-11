@@ -586,3 +586,15 @@
     position: static;
   }
 }
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.checkRow input {
+  margin: 0;
+}

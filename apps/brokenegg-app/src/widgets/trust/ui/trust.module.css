@@ -33,37 +33,6 @@
 	color: var(--text-muted);
 }
 
-.clients {
-	padding: 36px 40px 56px;
-	border-top: 1px solid var(--border);
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-}
-
-.clients-label {
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--text-muted);
-}
-
-.clients ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px 28px;
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-
-.clients li {
-	font-size: 15px;
-	font-weight: 500;
-	color: var(--text-main);
-}
-
 @media (max-width: 1024px) {
 	.head {
 		padding: 100px 24px 8px;
@@ -80,8 +49,5 @@
 	.stat:nth-child(1),
 	.stat:nth-child(2) {
 		border-bottom: 1px solid var(--border);
-	}
-	.clients {
-		padding: 28px 24px 44px;
 	}
 }

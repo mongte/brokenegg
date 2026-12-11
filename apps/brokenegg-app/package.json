@@ -3,11 +3,13 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "test:unit": "tsx --test src/features/admin-upload/lib/*.test.ts src/shared/api/r2-list-parse.test.ts src/shared/config/admin-viewer-url.test.ts src/shared/config/viewer-site-url.test.ts src/features/admin-upload/lib/r2-storage-usage.test.ts",
+    "test:unit": "tsx --test src/features/admin-upload/lib/*.test.ts src/shared/api/r2-list-parse.test.ts src/shared/config/admin-viewer-url.test.ts src/shared/config/viewer-site-url.test.ts src/features/admin-upload/lib/r2-storage-usage.test.ts src/features/admin-auth/model/password-rules.test.ts src/entities/payment-request/lib/*.test.ts src/features/admin-payment-request/lib/*.test.ts src/features/checkout/lib/*.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
+    "@portone/browser-sdk": "^0.2.2",
+    "@portone/server-sdk": "^0.20.4",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.108.2",
     "aws4fetch": "^1.0.20",
