@@ -8,9 +8,12 @@ import { routing } from '@/i18n/routing';
  * 링크의 토큰을 세션 쿠키로 바꾼 뒤 next(어드민 경로만 허용)로 보낸다.
  *
  * 두 형태를 모두 받는다.
- * - ?token_hash=…&type=recovery  — 메일 템플릿이 토큰 해시를 직접 싣는 형태. 어느 브라우저에서 열어도 된다.
- *                                    (대시보드에서 보낸 재설정 메일도 템플릿만 맞으면 여기로 온다)
- * - ?code=…                       — 기본 템플릿 + PKCE. 재설정을 요청한 같은 브라우저에서만 된다.
+ * redirectTo 는 요청이 들어온 환경의 `origin/{locale}/admin/auth/confirm` 이라 로컬·Vercel Preview·운영이
+ * 각자 자기 주소로 돌아온다(Supabase Redirect URLs 허용 목록에 환경별 주소가 있어야 한다).
+ * - ?code=…                       — 지금 쓰는 형태. 기본 메일 템플릿 → Supabase /verify → 여기(PKCE).
+ *                                    재설정을 요청한 같은 브라우저에서만 된다.
+ * - ?token_hash=…&type=recovery  — 커스텀 SMTP 를 붙이고 템플릿을
+ *     `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery` 로 바꾸면 이 형태. 어느 브라우저에서도 된다.
  */
 const OTP_TYPES: readonly EmailOtpType[] = ['recovery', 'invite', 'magiclink', 'email', 'email_change', 'signup'];
 

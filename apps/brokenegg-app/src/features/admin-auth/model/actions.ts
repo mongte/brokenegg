@@ -65,7 +65,7 @@ export async function logoutAction(formData: FormData): Promise<void> {
 // ─────────────────────────────────────────────────────────────
 // 비밀번호 재설정
 //   1) requestPasswordResetAction — 재설정 메일 발송 (/admin/forgot-password)
-//   2) 메일 링크 → /[locale]/admin/auth/confirm (route.ts) 가 토큰을 세션으로 바꿈
+//   2) 메일 링크 → /[locale]/admin/auth/confirm (route.ts) 가 token_hash 를 세션으로 바꿈
 //   3) updatePasswordAction — 새 비밀번호 저장 (/admin/reset-password)
 // ─────────────────────────────────────────────────────────────
 
@@ -96,9 +96,14 @@ export async function requestPasswordResetAction(
   if (emailError) return { error: emailError };
   if (!hasSupabaseEnv()) return { error: ENV_MISSING_MESSAGE };
 
+  // 메일 링크가 "요청이 들어온 환경"(로컬·Vercel Preview·운영)의 confirm 라우트로 돌아오게 한다.
+  // 쿼리는 붙이지 않는다 — confirm 라우트가 recovery 를 새 비밀번호 화면으로 보낸다.
+  //  - 지금(기본 메일 템플릿): Supabase /verify 를 거쳐 `<redirectTo>?code=…` 로 온다(PKCE, 요청한 같은 브라우저만).
+  //  - 커스텀 SMTP 후 템플릿을 `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery` 로 바꾸면
+  //    어느 브라우저에서도 된다(무료 요금제 + 기본 메일 발송은 템플릿 수정이 막혀 있다).
+  // 이 주소가 Supabase Redirect URLs 허용 목록에 없으면 Supabase 가 Site URL 로 바꿔 넣으니 목록을 환경별로 유지한다.
   const origin = await requestOrigin();
-  const next = `/${locale}/admin/reset-password`;
-  const redirectTo = `${origin}/${locale}/admin/auth/confirm?next=${encodeURIComponent(next)}`;
+  const redirectTo = `${origin}/${locale}/admin/auth/confirm`;
 
   const supabase = await createSupabaseServer();
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });

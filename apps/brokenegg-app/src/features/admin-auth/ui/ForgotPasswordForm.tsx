@@ -48,8 +48,8 @@ export function ForgotPasswordForm({
           </div>
         </div>
         <p className={styles.notice} role="status">
-          등록된 관리자 이메일이면 재설정 링크를 보냈습니다. 메일의 링크를 열어 새 비밀번호를 정해 주세요.
-          링크는 한 번만 쓸 수 있고, 시간이 지나면 만료됩니다.
+          등록된 관리자 이메일이면 재설정 링크를 보냈습니다. 메일의 링크를 <strong>지금 이 브라우저에서</strong> 열어
+          새 비밀번호를 정해 주세요. 링크는 한 번만 쓸 수 있고, 1시간 뒤 만료됩니다.
         </p>
         <Link href={loginHref} className={styles.textLink}>
           로그인으로 돌아가기
@@ -74,7 +74,8 @@ export function ForgotPasswordForm({
 
       {linkError ? (
         <p className={styles.error} role="alert">
-          재설정 링크가 만료되었거나 이미 사용되었습니다. 메일을 다시 받아 주세요.
+          재설정 링크가 만료되었거나 이미 사용되었습니다. 또는 요청한 브라우저가 아닌 곳에서 열었을 수 있습니다.
+          이 브라우저에서 메일을 다시 받아 주세요.
         </p>
       ) : null}
 
