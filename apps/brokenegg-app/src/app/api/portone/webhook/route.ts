@@ -30,6 +30,7 @@ export async function POST(req: Request) {
   try {
     webhook = await Webhook.verify(secret, body, Object.fromEntries(req.headers));
   } catch {
+    console.warn('[portone-webhook] invalid signature');
     return new Response('invalid signature', { status: 400 });
   }
 
@@ -41,10 +42,18 @@ export async function POST(req: Request) {
     !('paymentId' in webhook.data) ||
     typeof webhook.data.paymentId !== 'string'
   ) {
+    console.info('[portone-webhook] ignored', typeof webhook.type === 'string' ? webhook.type : 'unrecognized');
     return new Response('ignored', { status: 200 });
   }
 
   const result = await syncPaymentFromPortOne(webhook.data.paymentId, 'webhook');
+  // 처리 결과를 한 줄 남긴다(개인정보 없음). 결제창 쪽 확인이 먼저 반영했으면 여기서는 바뀌는 게 없다.
+  console.info(
+    '[portone-webhook]',
+    webhook.type,
+    webhook.data.paymentId,
+    result.ok ? `${result.paymentStatus}/${result.requestStatus}` : `error:${result.error}`,
+  );
   if (!result.ok && result.error !== 'unknown_payment') {
     // 일시 오류(포트원 조회·DB) → 5xx 로 돌려보내 재시도를 받는다.
     return new Response('retry', { status: 500 });
