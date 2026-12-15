@@ -1,0 +1,29 @@
+#!/bin/bash
+# bwiki — 위키 찾기 명령 CLI 래퍼. ~/.local/bin/bwiki 심링크로 불려도 실제 위치를 찾아 src/wiki-index/cli.ts 를 실행한다.
+# bun 은 현재 폴더의 bunfig.toml(preload 등)과 .env 를 읽는다. 호출한 폴더(위키 안일 수 있다)의 파일이 끼어들지 않게
+# 고정 폴더(CURATOR_ROOT, 이 파일의 ../)로 옮긴 뒤 실행하고 .env 자동 읽기도 끈다(2026-10-15 반박 검토: 위키에 bunfig.toml 을 쓰면
+# bwiki 를 부를 때 임의 코드가 돌았다). 경로 값(--file·--wiki·--index)은 옮기기 전에 절대 경로로 바꾼다.
+set -e
+self="$(readlink -f "$0" 2>/dev/null || python3 -c 'import os,sys;print(os.path.realpath(sys.argv[1]))' "$0")"
+if [ -z "$self" ]; then self="$0"; fi
+root="$(cd "$(dirname "$self")/.." && pwd -P)"
+
+abs() { case "$1" in /*|'') printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
+
+args=()
+while [ $# -gt 0 ]; do
+  a="$1"; shift
+  case "$a" in
+    --)
+      args+=("$a" "$@"); break ;;
+    --file|--wiki|--index)
+      if [ $# -gt 0 ]; then args+=("$a" "$(abs "$1")"); shift; else args+=("$a"); fi ;;
+    --file=*|--wiki=*|--index=*)
+      args+=("${a%%=*}=$(abs "${a#*=}")") ;;
+    *)
+      args+=("$a") ;;
+  esac
+done
+
+cd "$root"
+exec "${BCUR_BUN_BIN:-/opt/homebrew/bin/bun}" --no-env-file "$root/src/wiki-index/cli.ts" ${args[@]+"${args[@]}"}

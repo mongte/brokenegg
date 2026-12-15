@@ -69,6 +69,12 @@ importers:
 
   apps/brokenegg-app:
     dependencies:
+      '@portone/browser-sdk':
+        specifier: ^0.2.2
+        version: 0.2.2
+      '@portone/server-sdk':
+        specifier: ^0.20.4
+        version: 0.20.4
       '@supabase/ssr':
         specifier: ^0.12.0
         version: 0.12.0(@supabase/supabase-js@2.108.2)
@@ -1933,6 +1939,12 @@ packages:
     resolution: {integrity: sha512-cKA5B6lpFEMyMGjxF54QihfYpB4FkEGH+qZhtArDEG+wezQAJY8Pq6C7T1SjWz+FFzt3TbyoXBQYk/0292TdJA==}
     engines: {node: '>=18'}
     hasBin: true
+
+  '@portone/browser-sdk@0.2.2':
+    resolution: {integrity: sha512-N6SGbohZLtdV/lpfVR31n7/97W8QA9fB5BJeOUVZWQeDp6VR6BY1LHVTybZamM4VySp8ZJn/DTvDQQAw239gTA==}
+
+  '@portone/server-sdk@0.20.4':
+    resolution: {integrity: sha512-qqoFC8cNhHMzMaGdFkVWDOlGG5zAW0FrHPuwTr0WAhWVdj/8KISwE/kpDBxuKeWbg+z0WoGMMNKORXocGiKXmg==}
 
   '@rolldown/binding-android-arm64@1.0.3':
     resolution: {integrity: sha512-454rs7jHngixp/NMxd5srYD57OnzSlZ/eFTETjORQHLwJG1lRtmNOJcBerZlfu4GjKqeq8aCCIQrMdHyhI51Hw==}
@@ -8683,6 +8695,10 @@ snapshots:
   '@playwright/test@1.61.0':
     dependencies:
       playwright: 1.61.0
+
+  '@portone/browser-sdk@0.2.2': {}
+
+  '@portone/server-sdk@0.20.4': {}
 
   '@rolldown/binding-android-arm64@1.0.3':
     optional: true

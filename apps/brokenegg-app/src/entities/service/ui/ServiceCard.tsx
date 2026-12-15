@@ -75,11 +75,21 @@ export function ServiceCard({
 
   const front = (
     <>
+      {/* 가로형 이미지를 세로 카드에 잘림 없이 담기: 같은 이미지를 흐리게 깔아 빈 공간을 채우고 원본은 contain. */}
+      <Image
+        src={service.image}
+        alt=""
+        aria-hidden
+        fill
+        sizes="(max-width: 1024px) 100vw, 25vw"
+        className={styles['service-backdrop']}
+      />
       <Image
         src={service.image}
         alt={service.name}
         fill
         sizes="(max-width: 1024px) 100vw, 25vw"
+        className={styles['service-image']}
       />
       <div className={styles['service-overlay']}>
         <div className={styles['service-meta']}>

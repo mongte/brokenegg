@@ -1,0 +1,14 @@
+{
+  "mode": "apply",
+  "quietSec": 180,
+  "maxWaitSec": 1800,
+  "model": "sonnet",
+  "effort": "medium",
+  "timeoutMin": 20,
+  "maxBudgetUsd": 3,
+  "lintIntervalHours": 24,
+  "backoffBaseSec": 120,
+  "backoffMaxSec": 3600,
+  "healthCheckSec": 30,
+  "notify": true
+}

@@ -4,6 +4,8 @@
 name = "brokenegg-godot-viewer"
 main = "src/index.js"
 compatibility_date = "2024-11-01"
+# 정식 배포 계정 (Brokenegg127@gmail.com). 임시 test-mongte 계정 아님.
+account_id = "6074aae3b8cfbb3c316329c1ef5489c7"
 
 # R2 버킷 바인딩. 버킷명은 아래와 일치해야 한다(없으면 README 의 `r2 bucket create` 참고).
 # 코드에서 env.BUCKET 으로 접근.

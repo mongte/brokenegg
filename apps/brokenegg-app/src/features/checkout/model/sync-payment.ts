@@ -1,0 +1,191 @@
+import 'server-only';
+import { PaymentError, type Payment } from '@portone/server-sdk/payment';
+import { createSupabaseAdmin, type AdminSupabase } from '@/shared/api/supabase-admin';
+import { getPortOneConfig, portonePayments } from './portone';
+
+/**
+ * 포트원 결제 1건의 **현재 상태를 포트원에서 다시 조회해** DB 에 반영한다.
+ * 브라우저 응답·웹훅 본문은 「무엇을 다시 볼지」만 알려 줄 뿐, 상태와 금액은 항상 이 조회 결과로 정한다.
+ *
+ * 부르는 곳 (모두 같은 함수 → 같은 결과, 여러 번 불려도 안전):
+ *   - 결제창이 끝난 뒤 브라우저 (completeCheckoutAction)
+ *   - 모바일 리다이렉트로 돌아온 결제 페이지
+ *   - 포트원 웹훅 (/api/portone/webhook)
+ *
+ * 멱등: 상태 변경은 「바뀌기 전 상태」를 조건으로 건 update 로만 하고,
+ * 실제로 바뀐 행이 있을 때만 이벤트를 남긴다. 그래서 웹훅과 브라우저가 동시에 와도 기록이 한 번만 남는다.
+ */
+export type SyncActor = 'customer' | 'webhook' | 'redirect';
+
+export type SyncResult =
+  | { ok: true; paymentStatus: string; requestStatus: string }
+  | { ok: false; error: 'not_configured' | 'unknown_payment' | 'portone' | 'db' };
+
+const PAID_LIKE = ['paid', 'partial_cancelled', 'cancelled'] as const;
+
+export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor): Promise<SyncResult> {
+  const config = getPortOneConfig();
+  if (!config) return { ok: false, error: 'not_configured' };
+  const db = createSupabaseAdmin();
+
+  const { data: row, error: rowError } = await db
+    .from('payments')
+    .select('id, request_id, status, amount, currency, cancelled_amount, payment_requests!inner(id, status)')
+    .eq('portone_payment_id', paymentId)
+    .maybeSingle();
+  if (rowError) {
+    console.error('[checkout] payment row lookup failed', rowError.message);
+    return { ok: false, error: 'db' };
+  }
+  if (!row) return { ok: false, error: 'unknown_payment' };
+  const request = row.payment_requests;
+
+  let payment: Payment;
+  try {
+    payment = await portonePayments(config).getPayment({ paymentId, storeId: config.storeId });
+  } catch (e) {
+    // 결제창을 열자마자 닫으면 포트원에 결제 건이 없을 수 있다 → 아무것도 바꾸지 않는다.
+    if (e instanceof PaymentError && e.data.type === 'PAYMENT_NOT_FOUND') {
+      return { ok: true, paymentStatus: row.status, requestStatus: request.status };
+    }
+    console.error('[checkout] portone getPayment failed', e instanceof Error ? e.message : e);
+    return { ok: false, error: 'portone' };
+  }
+
+  const event = (type: string, payload: Record<string, unknown>) =>
+    db.from('payment_events').insert({
+      request_id: row.request_id,
+      type,
+      actor,
+      payload: { paymentId, ...payload },
+    });
+
+  switch (payment.status) {
+    case 'PAID': {
+      // 금액·통화·상점이 DB 와 다르면 결제 완료로 인정하지 않는다 (위변조·설정 실수 방어).
+      const mismatch =
+        payment.amount.total !== row.amount ||
+        payment.currency !== row.currency ||
+        payment.storeId !== config.storeId;
+      if (mismatch) {
+        const changed = await markFailed(db, row.id, 'amount_mismatch');
+        if (changed) {
+          await event('payment.mismatch', {
+            expected: { amount: row.amount, currency: row.currency },
+            actual: { amount: payment.amount.total, currency: payment.currency, storeId: payment.storeId },
+          });
+        }
+        console.error('[checkout] PAID payment does not match request', paymentId);
+        return { ok: true, paymentStatus: 'failed', requestStatus: request.status };
+      }
+
+      const { data: updated, error } = await db
+        .from('payments')
+        .update({
+          status: 'paid',
+          paid_at: payment.paidAt,
+          pg_provider: payment.channel.pgProvider,
+          method: methodName(payment.method?.type),
+          receipt_url: payment.receiptUrl ?? null,
+          failure_reason: null,
+        })
+        .eq('id', row.id)
+        .in('status', ['ready', 'failed'])
+        .select('id');
+      if (error) {
+        // 같은 요청에 이미 성공한 결제가 있다(두 창에서 동시에 결제) → 이 결제는 관리자가 환불해야 한다.
+        if (error.code === '23505') {
+          await event('payment.duplicate', { amount: payment.amount.total, currency: payment.currency });
+          console.error('[checkout] duplicate successful payment for request', row.request_id, paymentId);
+          return { ok: true, paymentStatus: row.status, requestStatus: request.status };
+        }
+        console.error('[checkout] payments update failed', error.message);
+        return { ok: false, error: 'db' };
+      }
+
+      let requestStatus = request.status;
+      if (updated.length > 0) {
+        const { data: req } = await db
+          .from('payment_requests')
+          .update({ status: 'paid', paid_at: payment.paidAt })
+          .eq('id', row.request_id)
+          .eq('status', 'pending')
+          .select('status');
+        if (req && req.length > 0) requestStatus = 'paid';
+        await event('payment.paid', {
+          amount: payment.amount.total,
+          currency: payment.currency,
+          pgProvider: payment.channel.pgProvider,
+          method: methodName(payment.method?.type),
+          // 결제 중에 링크가 취소·만료 처리됐다면 관리자가 확인해야 한다.
+          requestWasOpen: requestStatus === 'paid',
+        });
+      }
+      return { ok: true, paymentStatus: 'paid', requestStatus };
+    }
+
+    case 'FAILED': {
+      const reason = payment.failure?.reason ?? payment.failure?.pgCode ?? 'failed';
+      const changed = await markFailed(db, row.id, reason);
+      if (changed) await event('payment.failed', { reason });
+      return { ok: true, paymentStatus: changed ? 'failed' : row.status, requestStatus: request.status };
+    }
+
+    case 'CANCELLED':
+    case 'PARTIAL_CANCELLED': {
+      const full = payment.status === 'CANCELLED';
+      const cancelled = payment.amount.cancelled;
+      const nextPayment = full ? 'cancelled' : 'partial_cancelled';
+      const { data: updated, error } = await db
+        .from('payments')
+        .update({ status: nextPayment, cancelled_amount: cancelled, paid_at: payment.paidAt ?? undefined })
+        .eq('id', row.id)
+        .in('status', [...PAID_LIKE])
+        .lt('cancelled_amount', cancelled)
+        .select('id');
+      if (error) {
+        console.error('[checkout] cancel sync failed', error.message);
+        return { ok: false, error: 'db' };
+      }
+      let requestStatus = request.status;
+      if (updated.length > 0) {
+        const nextRequest = full ? 'refunded' : 'partially_refunded';
+        const { data: req } = await db
+          .from('payment_requests')
+          .update({ status: nextRequest })
+          .eq('id', row.request_id)
+          .in('status', ['paid', 'partially_refunded'])
+          .select('status');
+        if (req && req.length > 0) requestStatus = nextRequest;
+        await event(full ? 'payment.cancelled' : 'payment.partial_cancelled', {
+          cancelledAmount: cancelled,
+          currency: payment.currency,
+        });
+      }
+      return { ok: true, paymentStatus: updated.length > 0 ? nextPayment : row.status, requestStatus };
+    }
+
+    default:
+      // READY·PAY_PENDING 등: 아직 끝나지 않았다. 웹훅이 다시 알려 준다.
+      return { ok: true, paymentStatus: row.status, requestStatus: request.status };
+  }
+}
+
+async function markFailed(db: AdminSupabase, paymentRowId: string, reason: string): Promise<boolean> {
+  const { data, error } = await db
+    .from('payments')
+    .update({ status: 'failed', failure_reason: reason.slice(0, 500) })
+    .eq('id', paymentRowId)
+    .eq('status', 'ready')
+    .select('id');
+  if (error) {
+    console.error('[checkout] mark failed error', error.message);
+    return false;
+  }
+  return data.length > 0;
+}
+
+/** 'PaymentMethodCard' → 'card'. SDK 가 모르는 새 결제수단(Unrecognized 심볼)은 null. */
+function methodName(type: unknown): string | null {
+  return typeof type === 'string' ? type.replace(/^PaymentMethod/, '').toLowerCase() : null;
+}

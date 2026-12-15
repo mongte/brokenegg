@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState } from 'react';
+import Link from 'next/link';
 import { Lock, Loader2 } from 'lucide-react';
 import { loginAction, type LoginState } from '../model/actions';
 import styles from './admin-login.module.css';
@@ -58,6 +59,10 @@ export function AdminLoginForm({ locale }: { locale: string }) {
         {pending ? <Loader2 size={16} className={styles.spin} /> : null}
         {pending ? '확인 중…' : '로그인'}
       </button>
+
+      <Link href={`/${locale}/admin/forgot-password`} className={styles.textLink}>
+        비밀번호를 잊으셨나요?
+      </Link>
 
       <p className={styles.hint}>승인된 관리자만 접근할 수 있습니다.</p>
     </form>

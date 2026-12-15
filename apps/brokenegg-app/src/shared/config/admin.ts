@@ -1,4 +1,4 @@
-import { LayoutDashboard, Library, Upload, type LucideIcon } from 'lucide-react';
+import { CreditCard, LayoutDashboard, Library, Upload, type LucideIcon } from 'lucide-react';
 import {
   buildViewerUrl,
   getViewerSiteUrl,
@@ -41,6 +41,15 @@ export const adminNav: AdminNavItem[] = [
     children: [
       { label: '공통 (뷰어 엔진)', segment: 'upload/shared' },
       { label: '개별 (모델)', segment: 'upload' },
+    ],
+  },
+  {
+    label: '결제',
+    segment: 'payments',
+    icon: CreditCard,
+    children: [
+      { label: '결제 요청 목록', segment: 'payments' },
+      { label: '새 결제 요청', segment: 'payments/new' },
     ],
   },
 ];

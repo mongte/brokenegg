@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "changes", "proposalsHandled", "needsHuman", "lintFindings"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "한 줄 요약(한국어, 100자 안팎). apply 모드에서는 정리 커밋 제목이 된다. 할 일이 없었으면 '바꿀 것 없음'."
+    },
+    "changes": {
+      "type": "array",
+      "description": "apply 모드: 실제로 고친 것. preview 모드: 고칠 것(고치지 않았다).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "kind", "why"],
+        "properties": {
+          "path": { "type": "string", "description": "brokenegg-doc 기준 상대 경로(예 wiki/회사 개요.md)" },
+          "kind": { "type": "string", "description": "frontmatter | updated | 색인 | 관련 | log | 분할 | 모순 | 중복 | 제안반영 | 낡은값 | 기타 중 하나. 색인 = summary·aliases 맞추기와 MOC 손 관리" },
+          "why": { "type": "string", "description": "무엇을 왜 (한 문장, 근거 포함)" }
+        }
+      }
+    },
+    "proposalsHandled": {
+      "type": "array",
+      "description": "읽고 판단을 끝낸 제안 파일의 절대 경로(반영했거나 needsHuman 으로 넘긴 것 모두). 프롬프트가 준 경로 그대로.",
+      "items": { "type": "string" }
+    },
+    "needsHuman": {
+      "type": "array",
+      "description": "사람이 봐야 할 것: 확인 못 한 값, 판단이 갈리는 모순, 규칙 파일 수정이 필요한 것 등.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "issue"],
+        "properties": {
+          "path": { "type": "string", "description": "관련 노트(brokenegg-doc 기준 상대 경로) 또는 제안 파일 경로" },
+          "issue": { "type": "string", "description": "무엇이 문제이고 왜 못 고쳤나" }
+        }
+      }
+    },
+    "lintFindings": {
+      "type": "array",
+      "description": "lint 를 한 경우의 발견. lint 를 하지 않았으면 빈 배열.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "finding"],
+        "properties": {
+          "path": { "type": "string" },
+          "finding": { "type": "string" }
+        }
+      }
+    }
+  }
+}

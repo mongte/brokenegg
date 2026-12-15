@@ -16,7 +16,11 @@ import {
   Loader2,
 } from 'lucide-react';
 import { buildViewerUrl, resolveViewerSiteBase } from '@/shared/config/admin';
-import { storedNameForModelFile } from '../lib/model-upload-keys';
+import {
+  randomIdSuffix,
+  storedNameForModelFile,
+  withRandomSuffix,
+} from '../lib/model-upload-keys';
 import { presignUploadsAction, cleanupModelStaleVariantsAction } from '../model/actions';
 import { toQrDataUrl, slugify } from '../lib/qr';
 import styles from './upload-form.module.css';
@@ -81,6 +85,13 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
   const [name, setName] = useState('');
   const [id, setId] = useState('');
   const [idTouched, setIdTouched] = useState(false);
+  /**
+   * 새 모델은 id 에 랜덤 접미사를 붙여 URL 추측을 막는다(고객사명만으로 남의 뷰어를 못 열게).
+   * 기존 id 에 다시 올릴 때(scene.zip 교체 등)만 끈다.
+   * 접미사는 SSR/하이드레이션 불일치를 피하려고 마운트 후 생성한다.
+   */
+  const [randomize, setRandomize] = useState(true);
+  const [suffix, setSuffix] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState<File[]>([]);
@@ -112,7 +123,19 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
     );
   }, [siteUrl]);
 
-  const effectiveId = slugify(idTouched ? id : slugify(name));
+  useEffect(() => {
+    setSuffix(randomIdSuffix());
+  }, []);
+
+  const baseId = slugify(idTouched ? id : slugify(name));
+  // 접미사 생성 전(마운트 직후 한 틱)에는 접미사 없는 id 로 업로드되지 않게 비워 둔다.
+  const effectiveId = !baseId
+    ? ''
+    : randomize
+      ? suffix
+        ? withRandomSuffix(baseId, suffix)
+        : ''
+      : baseId;
   const previewUrl = useMemo(
     () => (effectiveId ? buildViewerUrl(resolvedSiteUrl, locale, effectiveId) : ''),
     [effectiveId, resolvedSiteUrl, locale]
@@ -252,6 +275,8 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
     setName('');
     setId('');
     setIdTouched(false);
+    setRandomize(true);
+    setSuffix(randomIdSuffix());
     setTitle('');
     setDescription('');
     setFiles([]);
@@ -290,6 +315,21 @@ export function UploadForm({ locale, siteUrl }: UploadFormProps) {
             }}
             placeholder="sample-product"
           />
+          <label className={styles.checkRow}>
+            <input
+              type="checkbox"
+              checked={randomize}
+              onChange={(e) => setRandomize(e.target.checked)}
+            />
+            <span>
+              랜덤 접미사 붙이기{' '}
+              <span className={styles.muted}>
+                {randomize
+                  ? `(권장 — URL 추측 방지 · -${suffix || '…'})`
+                  : '(기존 ID 에 다시 올릴 때만 끄세요 — 입력한 ID 가 그대로 URL 이 됩니다)'}
+              </span>
+            </span>
+          </label>
           {previewUrl ? (
             <p className={styles.preview}>
               <span className={styles.previewLabel}>URL</span>

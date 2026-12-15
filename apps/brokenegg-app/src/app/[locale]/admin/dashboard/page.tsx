@@ -2,6 +2,11 @@ import Link from 'next/link';
 import { Upload, Library, FileBox, ArrowRight, Boxes } from 'lucide-react';
 import { getAdminUser } from '@/features/admin-auth/model/session';
 import { listStoreModelsAction } from '@/features/admin-upload/model/list-actions';
+import {
+  buildR2StorageUsage,
+  sumListingBytes,
+} from '@/features/admin-upload/lib/r2-storage-usage';
+import { R2StorageCapacity } from '@/features/admin-upload/ui/R2StorageCapacity';
 import { adminHref } from '@/shared/config/admin';
 import styles from './dashboard.module.css';
 
@@ -19,6 +24,16 @@ export default async function AdminDashboardPage({
   const listing = await listStoreModelsAction();
   const modelCount = listing.ok ? listing.models.length : null;
   const sharedCount = listing.ok ? listing.shared.length : null;
+
+  const capacity = listing.ok
+    ? ({
+        status: 'ok' as const,
+        usage: buildR2StorageUsage(sumListingBytes(listing)),
+      })
+    : ({
+        status: 'unavailable' as const,
+        message: listing.error,
+      });
 
   return (
     <div>
@@ -56,6 +71,8 @@ export default async function AdminDashboardPage({
           </div>
         </div>
       </section>
+
+      <R2StorageCapacity {...capacity} />
 
       <div className={styles.ctaStack}>
         <Link href={modelsHref} className={styles.ctaSecondary}>

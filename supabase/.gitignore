@@ -1,0 +1,4 @@
+# Supabase CLI 로컬 전용 (링크 정보·접속 주소)
+.branches
+.temp
+.env

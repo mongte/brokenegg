@@ -120,3 +120,81 @@
     transform: rotate(360deg);
   }
 }
+
+/* ── 비밀번호 재설정 ── */
+
+.textLink {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.textLink:hover {
+  color: #000;
+}
+
+.notice {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.help {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 칸별 에러: 색만으로 알리지 않는다 — 굵은 문구 + 칸 테두리. */
+.fieldError {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c0392b;
+}
+
+.input[aria-invalid='true'] {
+  border-color: #c0392b;
+  border-width: 2px;
+  padding: 11px 13px;
+}
+
+.inputWrap {
+  position: relative;
+  display: block;
+}
+
+.inputWithToggle {
+  padding-right: 44px;
+}
+
+.input.inputWithToggle[aria-invalid='true'] {
+  padding-right: 43px;
+}
+
+.toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: #000;
+}
+
+.toggle:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 1px;
+}

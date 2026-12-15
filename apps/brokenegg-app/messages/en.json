@@ -108,20 +108,6 @@
       }
     ]
   },
-  "testimonials": {
-    "items": [
-      {
-        "quote": "Thanks to Broken Egg's 3D simulation, we could perfectly demonstrate the internal structure of our product to overseas buyers. It's a core driver of our sales growth.",
-        "name": "Kim Jin-woo",
-        "role": "Marketing Lead, H-Industrial"
-      },
-      {
-        "quote": "After moving our hazardous chemical-process training to XR, the accident rate among new hires dropped 40%. It's the most innovative safety solution we've used.",
-        "name": "Lee Seo-yoon",
-        "role": "Safety Management Div., K-Energy"
-      }
-    ]
-  },
   "trust": {
     "tag": "CREDENTIALS",
     "title": "Proven technology, a partner you can trust",
@@ -136,23 +122,13 @@
         "label": "Quality management certified"
       },
       {
-        "value": "SW Quality Lv.1",
-        "label": "Software quality certification"
+        "value": "GS Grade 1",
+        "label": "Software quality certification (Good Software)"
       },
       {
         "value": "NVIDIA Inception",
         "label": "Member company"
       }
-    ],
-    "clientsLabel": "Clients & References",
-    "clients": [
-      "SBS A&T",
-      "The Pinkfong Company",
-      "Daewon Media",
-      "Dexter Studios",
-      "Orato E&C",
-      "FourS Media",
-      "Alton Korea"
     ]
   },
   "servicePreview": {
@@ -384,6 +360,118 @@
       "submitFailed": "Couldn't send. Please try again in a moment.",
       "timeout": "The request timed out. Check your connection and try again.",
       "network": "A network error prevented sending. Check your connection and try again."
+    }
+  },
+  "pay": {
+    "metaTitle": "Payment request",
+    "badge": "SECURE PAYMENT",
+    "bill": {
+      "tag": "Invoice",
+      "requestNo": "Request number",
+      "client": "Client",
+      "item": "Item",
+      "scope": "Scope of delivery",
+      "amount": "Amount due",
+      "vatIncluded": "VAT included",
+      "expires": "Pay by",
+      "fixedNote": "The invoice details and amount cannot be changed. If anything differs from what we agreed, please do not pay and contact us instead."
+    },
+    "form": {
+      "payerTag": "Payer details",
+      "name": "Full name",
+      "namePh": "Jane Doe",
+      "email": "Email",
+      "emailPh": "name@company.com",
+      "emailHelp": "We send the payment confirmation and receipt details to this address.",
+      "termsTag": "Before you pay",
+      "termsIntro": "Please review and accept all of the following to continue.",
+      "agreeAll": "I have read and accept all of the following.",
+      "required": "Required",
+      "more": "Read more",
+      "termsVersion": "Notice version {version}",
+      "pay": "Pay {amount}",
+      "paying": "Checking…",
+      "secureNote": "You enter your card details in the payment provider's window. Broken Egg never stores your card number."
+    },
+    "terms": {
+      "delivery": {
+        "title": "Delivery: 3D viewer URL and QR code",
+        "body": "The deliverable is a web address (URL) and QR code for a 3D viewer. Original 3D source files are included only if the contract or quote says so.\nAnyone who has the URL can open the viewer, so please control how widely you share the URL and QR code. The viewer address is set so that search engines do not index it."
+      },
+      "copyright": {
+        "title": "Copyright and permitted use",
+        "body": "Ownership of copyright and the permitted use of the deliverable follow the contract or quote. If they are not specified, or you are unsure, please ask us before paying."
+      },
+      "hosting": {
+        "title": "Hosting period",
+        "body": "How long we host the 3D viewer follows the contract or quote. When that period ends, the URL and QR code may stop working. Extensions can be arranged with us."
+      },
+      "refund": {
+        "title": "Cancellation and refunds",
+        "body": "· Before work starts: full refund.\n· After work starts, before delivery: refund minus the work already done, as set out in the contract or quote.\n· After delivery (once the viewer URL is sent): as this is custom work, no refund in principle; if there is a defect, we fix it and deliver again.\n· If Broken Egg cannot deliver for reasons on our side: full refund.\nRefunds go back to the card used, in the currency paid. For cards issued outside Korea, the amount on your statement may differ from the original charge because of exchange rates."
+      },
+      "privacy": {
+        "title": "Collection and use of personal data",
+        "body": "1. Data collected: payer name and email\n2. Purpose: payment confirmation, receipt and delivery notices, payment and refund enquiries\n3. Retention: payment records are kept for 5 years as required by the Korean Act on Consumer Protection in Electronic Commerce, then deleted.\n4. Our payment providers (PortOne and the card processor) handle payment data to process your payment. Broken Egg does not store your card number.\n5. You may decline, but you cannot pay without agreeing."
+      }
+    },
+    "status": {
+      "paid": {
+        "badge": "PAID",
+        "title": "Payment complete",
+        "body": "Thank you for your payment. We will send the deliverable (3D viewer URL and QR code) separately."
+      },
+      "partially_refunded": {
+        "badge": "PARTIALLY REFUNDED",
+        "title": "This payment was partly refunded",
+        "body": "Part of the amount has been refunded. Depending on your card issuer, it can take a few business days to appear."
+      },
+      "refunded": {
+        "badge": "REFUNDED",
+        "title": "This payment was refunded",
+        "body": "The full amount has been refunded. Depending on your card issuer, it can take a few business days to appear."
+      },
+      "canceled": {
+        "badge": "CANCELED",
+        "title": "This payment request was canceled",
+        "body": "This link can no longer be used to pay. If you still need to pay, please ask us for a new payment link."
+      },
+      "expired": {
+        "badge": "EXPIRED",
+        "title": "This payment link has expired",
+        "body": "This link can no longer be used to pay. Please ask us for a new payment link."
+      },
+      "notFound": {
+        "badge": "NOT FOUND",
+        "title": "Payment request not found",
+        "body": "Please check that the link is complete. If it still does not open, contact us."
+      },
+      "error": {
+        "badge": "ERROR",
+        "title": "We could not load this payment request",
+        "body": "Please try again in a moment. If the problem continues, contact us."
+      },
+      "paidAt": "Paid on",
+      "paidAmount": "Amount paid",
+      "refundedAmount": "Refunded",
+      "receipt": "View card receipt"
+    },
+    "contact": {
+      "label": "Contact",
+      "body": "For payment or refund questions, email us with your request number."
+    },
+    "errors": {
+      "name_required": "Please enter your name.",
+      "name_max": "Please keep your name within {max} characters.",
+      "email_required": "Please enter your email.",
+      "email_max": "This email address is too long.",
+      "email_invalid": "Please enter a valid email address.",
+      "consent_required": "Required. Please review and accept.",
+      "invalid": "Please check the details you entered.",
+      "not_ready": "Online card payment is being set up. Please contact us to pay.",
+      "server": "A temporary error stopped the payment from starting. Please try again in a moment.",
+      "network": "A network error stopped the payment from starting. Check your connection and try again.",
+      "payment_failed": "The payment was not completed. Please check your card details or try again with another card."
     }
   }
 }

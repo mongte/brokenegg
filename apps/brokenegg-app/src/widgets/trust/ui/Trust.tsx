@@ -2,13 +2,12 @@ import { useTranslations } from 'next-intl';
 import styles from './trust.module.css';
 
 /**
- * 신뢰 지표 섹션 — 회사소개서(특허·인증·NVIDIA Inception) + 고객·레퍼런스.
- * 카피는 `messages` 의 `trust.*`. 랜딩의 testimonials 앞에 배치.
+ * 신뢰 지표 섹션 — 회사소개서(특허·인증·NVIDIA Inception).
+ * 카피는 `messages` 의 `trust.*`.
  */
 export function Trust() {
   const t = useTranslations('trust');
   const stats = t.raw('stats') as { value: string; label: string }[];
-  const clients = t.raw('clients') as string[];
 
   return (
     <section className="trust" id="credentials">
@@ -25,15 +24,6 @@ export function Trust() {
             <span>{s.label}</span>
           </div>
         ))}
-      </div>
-
-      <div className={styles['clients']}>
-        <span className={styles['clients-label']}>{t('clientsLabel')}</span>
-        <ul>
-          {clients.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-        </ul>
       </div>
     </section>
   );
