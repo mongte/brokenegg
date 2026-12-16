@@ -109,6 +109,32 @@
   color: #fff;
 }
 
+/* 이동 중 표시: 오른쪽 끝, 평소엔 투명 */
+.pending {
+  margin-left: auto;
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.pendingOn {
+  opacity: 1;
+  transition-delay: 120ms;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pendingOn {
+    animation: none;
+  }
+}
+
 .linkActive {
   background: #fff;
   color: #000;

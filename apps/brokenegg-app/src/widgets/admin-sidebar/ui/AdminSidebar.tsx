@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut } from 'lucide-react';
+import { Loader2, LogOut } from 'lucide-react';
 import { adminNav, adminHref } from '@/shared/config/admin';
 import { logoutAction } from '@/features/admin-auth';
 import styles from './admin-sidebar.module.css';
@@ -10,6 +10,22 @@ import styles from './admin-sidebar.module.css';
 interface AdminSidebarProps {
   locale: string;
   username: string;
+}
+
+/**
+ * 링크를 누른 뒤 다음 화면이 올 때까지 메뉴 오른쪽에 도는 표시.
+ * 항상 같은 크기로 그려 두고 투명도만 바꿔 메뉴가 흔들리지 않게 한다.
+ * 빠른 이동(약 120ms 안)에는 보이지 않도록 CSS 에서 지연을 준다.
+ */
+function PendingHint() {
+  const { pending } = useLinkStatus();
+  return (
+    <Loader2
+      size={14}
+      aria-hidden
+      className={`${styles.pending} ${pending ? styles.pendingOn : ''}`}
+    />
+  );
 }
 
 export function AdminSidebar({ locale, username }: AdminSidebarProps) {
@@ -50,6 +66,7 @@ export function AdminSidebar({ locale, username }: AdminSidebarProps) {
                         className={`${styles.subLink} ${active ? styles.linkActive : ''}`}
                       >
                         <span>{child.label}</span>
+                        <PendingHint />
                       </Link>
                     );
                   })}
@@ -71,6 +88,7 @@ export function AdminSidebar({ locale, username }: AdminSidebarProps) {
             >
               <Icon size={17} />
               <span>{item.label}</span>
+              <PendingHint />
             </Link>
           );
         })}
