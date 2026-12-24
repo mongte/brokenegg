@@ -3,6 +3,7 @@
 import type { Currency } from '@/entities/payment-request';
 import { createSupabaseAdmin } from '@/shared/api/supabase-admin';
 import { getCheckoutByToken, paymentBelongsToToken } from './get-checkout';
+import { toPgText, type PgText } from '../lib/pg-limits';
 import { getPortOneConfig, newPortOnePaymentId } from './portone';
 import { syncPaymentFromPortOne } from './sync-payment';
 import { validateCheckout, type CheckoutErrors, type CheckoutInput } from '../lib/validate-checkout';
@@ -22,7 +23,7 @@ export interface PortOneLaunch {
   /** 통화 최소 단위 정수 (KRW 원, USD 센트) — 포트원 totalAmount 규칙과 같다. */
   totalAmount: number;
   currency: Currency;
-  customer: { fullName: string; email: string };
+  customer: PgText['customer'];
 }
 
 export type StartCheckoutResult =
@@ -33,9 +34,6 @@ export type StartCheckoutResult =
       error: 'invalid' | 'not_found' | 'not_payable' | 'not_ready' | 'server';
       errors?: CheckoutErrors;
     };
-
-/** 토스페이먼츠 orderName 최대 100자. */
-const ORDER_NAME_MAX = 100;
 
 export async function startCheckoutAction(
   token: string,
@@ -103,10 +101,9 @@ export async function startCheckoutAction(
       storeId: config.storeId,
       channelKey: config.channelKeys[currency],
       paymentId,
-      orderName: Array.from(request.title).slice(0, ORDER_NAME_MAX).join(''),
       totalAmount: request.amount,
       currency,
-      customer: { fullName: value.payerName, email: value.payerEmail },
+      ...toPgText(currency, { title: request.title, ...value }),
     },
   };
 }

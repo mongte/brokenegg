@@ -317,7 +317,18 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact",
-    "ref": "[REF: BRK-EGG-2024-V1]"
+    "ref": "[REF: BRK-EGG-2024-V1]",
+    "business": {
+      "label": "Business information",
+      "company": "Broken Egg Inc.",
+      "ceoLabel": "CEO",
+      "ceo": "Lee Sang-mun",
+      "bizNoLabel": "Business Registration No.",
+      "addressLabel": "Address",
+      "address": "No. 16, Choji Camp, 5F, Bldg. A, 59 Wonpogongwon 1-ro, Danwon-gu, Ansan-si, Gyeonggi-do 15455, Republic of Korea",
+      "phoneLabel": "Phone",
+      "emailLabel": "Email"
+    }
   },
   "demo": {
     "badge": "DEMO REQUEST",

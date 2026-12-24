@@ -1,0 +1,19 @@
+/* 푸터 첫 줄 전체를 쓰는 사업자 정보. 전역 footer 의 대문자 변환은 주소·이메일이 읽기 어려워 끈다. */
+.business {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-style: normal;
+  line-height: 1.7;
+  text-transform: none;
+  letter-spacing: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.business a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

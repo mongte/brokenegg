@@ -321,7 +321,18 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "contact": "Contact",
-    "ref": "[REF: BRK-EGG-2024-V1]"
+    "ref": "[REF: BRK-EGG-2024-V1]",
+    "business": {
+      "label": "사업자 정보",
+      "company": "주식회사 브로큰에그",
+      "ceoLabel": "대표자",
+      "ceo": "이상문",
+      "bizNoLabel": "사업자등록번호",
+      "addressLabel": "주소",
+      "address": "(15455) 경기 안산시 단원구 원포공원1로 59, A동 5층 초지캠프 16호",
+      "phoneLabel": "전화",
+      "emailLabel": "이메일"
+    }
   },
   "demo": {
     "badge": "DEMO REQUEST",

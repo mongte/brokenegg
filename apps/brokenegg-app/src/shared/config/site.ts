@@ -25,6 +25,8 @@ export const siteConfig = {
   contact: {
     phone: '010-2022-3863',
     email: 'smlee@brokenegg.co.kr',
+    /** 사업자등록번호 (푸터 표기). */
+    businessNumber: '610-86-36589',
   },
   footer: {
     copyright: '© 2024 Broken Egg Inc. All Rights Reserved.',
