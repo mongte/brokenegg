@@ -30,8 +30,9 @@ export default async function proxy(request: NextRequest) {
         },
       },
     });
-    // 만료 임박 토큰 refresh → response 쿠키 갱신.
-    await supabase.auth.getUser();
+    // 만료된 토큰만 refresh → response 쿠키 갱신. 권한 판단은 하지 않는다(서버 검증은 getAdminUser).
+    // getUser() 는 이동·프리패치마다 Supabase 를 왕복해 화면이 느려지므로 여기서는 쓰지 않는다.
+    await supabase.auth.getSession();
   }
 
   return response;

@@ -11,6 +11,7 @@ import {
 } from '@/entities/payment-request';
 import type { ListPaymentRequestsResult } from '../model/queries';
 import { CopyLinkButton } from './CopyLinkButton';
+import { FilterPending } from './FilterPending';
 import styles from './payment-request.module.css';
 
 interface Props {
@@ -47,6 +48,7 @@ export function PaymentRequestTable({ result, basePath, siteUrl, status, q }: Pr
             aria-current={!status ? 'page' : undefined}
           >
             전체
+            <FilterPending />
           </Link>
           {EFFECTIVE_STATUSES.map((s) => (
             <Link
@@ -56,6 +58,7 @@ export function PaymentRequestTable({ result, basePath, siteUrl, status, q }: Pr
               aria-current={status === s ? 'page' : undefined}
             >
               {STATUS_LABEL[s]}
+              <FilterPending />
             </Link>
           ))}
         </nav>
