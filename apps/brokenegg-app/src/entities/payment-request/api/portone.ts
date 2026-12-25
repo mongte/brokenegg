@@ -1,12 +1,12 @@
 import 'server-only';
 import { PaymentClient } from '@portone/server-sdk';
-import type { Currency } from '@/entities/payment-request';
+import type { Currency } from '../model/types';
 
 /**
  * 포트원 V2 설정 (서버 전용).
  * - Store ID·채널 키: 비밀은 아니지만 결제창 호출에 쓰이므로 서버가 결제 시작 때 함께 내려준다.
  * - API Secret: 결제 조회·취소 권한이 있는 비밀 값. 브라우저로 절대 보내지 않는다.
- * 통화마다 채널이 다르다: KRW → 국내 PG(토스페이먼츠), USD → 해외 PG(엑심베이).
+ * 통화마다 채널이 다르다: KRW → 국내 PG(이지페이 KICC), USD → 해외 PG(엑심베이).
  */
 export interface PortOneConfig {
   storeId: string;

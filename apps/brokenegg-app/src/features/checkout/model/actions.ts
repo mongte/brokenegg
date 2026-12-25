@@ -4,8 +4,8 @@ import type { Currency } from '@/entities/payment-request';
 import { createSupabaseAdmin } from '@/shared/api/supabase-admin';
 import { getCheckoutByToken, paymentBelongsToToken } from './get-checkout';
 import { toPgText, type PgText } from '../lib/pg-limits';
-import { getPortOneConfig, newPortOnePaymentId } from './portone';
-import { syncPaymentFromPortOne } from './sync-payment';
+import { getPortOneConfig, newPortOnePaymentId } from '@/entities/payment-request/api/portone';
+import { syncPaymentFromPortOne } from '@/entities/payment-request/api/sync-payment';
 import { validateCheckout, type CheckoutErrors, type CheckoutInput } from '../lib/validate-checkout';
 import { TERMS_VERSION } from '../lib/terms';
 

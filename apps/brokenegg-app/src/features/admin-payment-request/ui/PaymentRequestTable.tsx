@@ -110,7 +110,9 @@ export function PaymentRequestTable({ result, basePath, siteUrl, status, q }: Pr
                     <tr key={r.id}>
                       <td className={styles.nowrap}>{fmtDate(r.created_at)}</td>
                       <td>
-                        <span className={styles.company}>{r.client_company}</span>
+                        <Link href={`${basePath}/${r.id}`} className={styles.rowLink}>
+                          {r.client_company}
+                        </Link>
                         {r.client_name || r.client_email ? (
                           <span className={styles.sub}>
                             {[r.client_name, r.client_email].filter(Boolean).join(' · ')}

@@ -1,5 +1,5 @@
 import { Webhook } from '@portone/server-sdk';
-import { syncPaymentFromPortOne } from '@/features/checkout/model/sync-payment';
+import { syncPaymentFromPortOne } from '@/entities/payment-request/api/sync-payment';
 
 /**
  * 포트원 V2 웹훅 — 결제 상태의 최종 확정 경로.

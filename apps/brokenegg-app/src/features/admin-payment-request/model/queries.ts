@@ -78,3 +78,67 @@ export async function listPaymentRequests(
     truncated: data.length > LIST_LIMIT,
   };
 }
+
+// ─────────────────────────────────────────────────────────────
+// 상세
+// ─────────────────────────────────────────────────────────────
+
+type Tables = import('@/shared/api/database.types').Database['public']['Tables'];
+export type PaymentRow = Tables['payments']['Row'];
+export type RefundRow = Tables['payment_refunds']['Row'];
+export type PaymentEventRow = Tables['payment_events']['Row'];
+
+export interface PaymentRequestDetail {
+  request: PaymentRequestRow;
+  /** 결제 시도. 오래된 것부터. */
+  payments: PaymentRow[];
+  /** 환불 시도. 오래된 것부터. */
+  refunds: RefundRow[];
+  /** 처리 기록. 오래된 것부터. */
+  events: PaymentEventRow[];
+}
+
+export type PaymentRequestDetailResult =
+  | { ok: true; detail: PaymentRequestDetail }
+  | { ok: false; notFound?: true; error: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** 관리자 결제 요청 상세: 요청·결제 시도·환불·처리 기록을 한 번에 읽는다. */
+export async function getPaymentRequestDetail(id: string): Promise<PaymentRequestDetailResult> {
+  const user = await getAdminUser();
+  if (!user) return { ok: false, error: '세션이 만료되었습니다. 다시 로그인하세요.' };
+  if (!hasSupabaseAdminEnv()) {
+    return { ok: false, error: '서버 설정 누락: SUPABASE_SERVICE_ROLE_KEY 가 없습니다.' };
+  }
+  if (!UUID.test(id)) return { ok: false, notFound: true, error: '결제 요청을 찾을 수 없습니다.' };
+
+  const db = createSupabaseAdmin();
+  const [req, pays, events] = await Promise.all([
+    db.from('payment_requests').select('*').eq('id', id).maybeSingle(),
+    db.from('payments').select('*').eq('request_id', id).order('created_at', { ascending: true }),
+    db.from('payment_events').select('*').eq('request_id', id).order('id', { ascending: true }),
+  ]);
+  if (req.error || pays.error || events.error) {
+    console.error('[payment-request] detail failed', req.error?.message, pays.error?.message, events.error?.message);
+    return { ok: false, error: '결제 요청을 불러오지 못했습니다.' };
+  }
+  if (!req.data) return { ok: false, notFound: true, error: '결제 요청을 찾을 수 없습니다.' };
+
+  let refunds: RefundRow[] = [];
+  const paymentIds = pays.data.map((p) => p.id);
+  if (paymentIds.length > 0) {
+    const r = await db
+      .from('payment_refunds')
+      .select('*')
+      .in('payment_id', paymentIds)
+      .order('created_at', { ascending: true });
+    if (r.error) {
+      console.error('[payment-request] refunds failed', r.error.message);
+      return { ok: false, error: '환불 내역을 불러오지 못했습니다.' };
+    }
+    refunds = r.data;
+  }
+
+  return { ok: true, detail: { request: req.data, payments: pays.data, refunds, events: events.data } };
+}

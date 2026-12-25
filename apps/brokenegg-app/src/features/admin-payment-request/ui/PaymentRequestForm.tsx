@@ -395,7 +395,7 @@ export function PaymentRequestForm({ listHref }: { listHref: string }) {
             <dd>{new Date(result.expiresAt).toLocaleString('ko-KR')}</dd>
           </dl>
           <p className={styles.hint}>
-            고객 결제 페이지는 다음 단계에서 열립니다. 지금은 링크만 발급·보관됩니다.
+            링크를 고객에게 전달하세요. 잘못 만들었다면 목록에서 고객사를 눌러 링크를 취소할 수 있습니다.
           </p>
           {!result.eventLogged ? (
             <p className={styles.formError}>저장은 됐지만 처리 기록을 남기지 못했습니다. 서버 로그를 확인하세요.</p>

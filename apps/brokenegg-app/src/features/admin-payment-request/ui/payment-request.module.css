@@ -409,6 +409,25 @@
   font-weight: 700;
 }
 
+/* 목록 → 상세. 고객사 이름이 링크, 줄 전체가 눌리지는 않는다(복사 버튼과 겹치지 않게). */
+.rowLink {
+  font-weight: 700;
+  color: #000;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
+
+.rowLink:hover {
+  text-decoration-color: #000;
+}
+
+.rowLink:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .sub {
   display: block;
   font-size: 12px;

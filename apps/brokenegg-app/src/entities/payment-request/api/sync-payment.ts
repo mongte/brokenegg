@@ -1,6 +1,7 @@
 import 'server-only';
-import { PaymentError, type Payment } from '@portone/server-sdk/payment';
+import { PaymentError, type Payment, type PaymentCancellation } from '@portone/server-sdk/payment';
 import { createSupabaseAdmin, type AdminSupabase } from '@/shared/api/supabase-admin';
+import { planRefundSettlements, type CancellationInfo } from '../lib/reconcile-refunds';
 import { getPortOneConfig, portonePayments } from './portone';
 
 /**
@@ -11,14 +12,16 @@ import { getPortOneConfig, portonePayments } from './portone';
  *   - 결제창이 끝난 뒤 브라우저 (completeCheckoutAction)
  *   - 모바일 리다이렉트로 돌아온 결제 페이지
  *   - 포트원 웹훅 (/api/portone/webhook)
+ *   - 관리자 환불 뒤, 그리고 상세 화면의 「포트원에서 다시 조회」
  *
  * 멱등: 상태 변경은 「바뀌기 전 상태」를 조건으로 건 update 로만 하고,
  * 실제로 바뀐 행이 있을 때만 이벤트를 남긴다. 그래서 웹훅과 브라우저가 동시에 와도 기록이 한 번만 남는다.
  */
-export type SyncActor = 'customer' | 'webhook' | 'redirect';
+/** 처리 기록(payment_events.actor)에 남는 주체. 관리자 환불 뒤 확인은 `admin:<이메일>`. */
+export type SyncActor = 'customer' | 'webhook' | 'redirect' | `admin:${string}`;
 
 export type SyncResult =
-  | { ok: true; paymentStatus: string; requestStatus: string }
+  | { ok: true; paymentStatus: string; requestStatus: string; cancelledAmount?: number }
   | { ok: false; error: 'not_configured' | 'unknown_payment' | 'portone' | 'db' };
 
 const PAID_LIKE = ['paid', 'partial_cancelled', 'cancelled'] as const;
@@ -121,7 +124,8 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
           requestWasOpen: requestStatus === 'paid',
         });
       }
-      return { ok: true, paymentStatus: 'paid', requestStatus };
+      await settleOpenRefunds(db, row.id, payment.cancellations, event);
+      return { ok: true, paymentStatus: 'paid', requestStatus, cancelledAmount: 0 };
     }
 
     case 'FAILED': {
@@ -147,6 +151,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
         console.error('[checkout] cancel sync failed', error.message);
         return { ok: false, error: 'db' };
       }
+      await settleOpenRefunds(db, row.id, payment.cancellations, event);
       let requestStatus = request.status;
       if (updated.length > 0) {
         const nextRequest = full ? 'refunded' : 'partially_refunded';
@@ -162,12 +167,77 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
           currency: payment.currency,
         });
       }
-      return { ok: true, paymentStatus: updated.length > 0 ? nextPayment : row.status, requestStatus };
+      return {
+        ok: true,
+        paymentStatus: updated.length > 0 ? nextPayment : row.status,
+        requestStatus,
+        cancelledAmount: cancelled,
+      };
     }
 
     default:
       // READY·PAY_PENDING 등: 아직 끝나지 않았다. 웹훅이 다시 알려 준다.
       return { ok: true, paymentStatus: row.status, requestStatus: request.status };
+  }
+}
+
+/** 「처리 중」으로 남은 환불 기록을 포트원 취소 내역에 맞춰 닫는다. 규칙은 lib/reconcile-refunds. */
+async function settleOpenRefunds(
+  db: AdminSupabase,
+  paymentRowId: string,
+  cancellations: readonly PaymentCancellation[] | undefined,
+  event: (type: string, payload: Record<string, unknown>) => PromiseLike<unknown>
+): Promise<void> {
+  const { data: rows, error } = await db
+    .from('payment_refunds')
+    .select('id, amount, status, portone_cancellation_id, created_at')
+    .eq('payment_id', paymentRowId)
+    .order('created_at', { ascending: true });
+  if (error) {
+    console.error('[refund] open refunds lookup failed', error.message);
+    return;
+  }
+  const open = rows.filter((r) => r.status === 'requested');
+  if (open.length === 0) return;
+
+  const known = (cancellations ?? []).filter(
+    (c): c is Extract<PaymentCancellation, { id: string }> => typeof c.status === 'string' && 'id' in c
+  );
+  const infos: CancellationInfo[] = known.map((c) => ({
+    id: c.id,
+    status: c.status,
+    totalAmount: c.totalAmount,
+    requestedAt: c.requestedAt,
+  }));
+  const claimed = rows
+    .filter((r) => r.status !== 'requested')
+    .map((r) => r.portone_cancellation_id)
+    .filter((id): id is string => id !== null);
+
+  for (const s of planRefundSettlements(open, infos, claimed, Date.now())) {
+    const { data: changed, error: updateError } = await db
+      .from('payment_refunds')
+      .update({
+        status: s.status,
+        completed_at: new Date().toISOString(),
+        ...(s.cancellationId ? { portone_cancellation_id: s.cancellationId } : {}),
+        ...(s.failureReason ? { failure_reason: s.failureReason } : {}),
+      })
+      .eq('id', s.refundId)
+      .eq('status', 'requested')
+      .select('id, amount');
+    if (updateError) {
+      console.error('[refund] settle failed', updateError.message);
+      continue;
+    }
+    if (changed.length > 0) {
+      await event(s.status === 'succeeded' ? 'refund.succeeded' : 'refund.failed', {
+        refundId: s.refundId,
+        amount: changed[0].amount,
+        cancellationId: s.cancellationId,
+        reason: s.failureReason,
+      });
+    }
   }
 }
 

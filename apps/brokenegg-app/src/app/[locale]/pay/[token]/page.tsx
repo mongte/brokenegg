@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PayPage } from '@/views/pay';
 import { getCheckoutByToken, paymentBelongsToToken } from '@/features/checkout/model/get-checkout';
-import { syncPaymentFromPortOne } from '@/features/checkout/model/sync-payment';
+import { syncPaymentFromPortOne } from '@/entities/payment-request/api/sync-payment';
 
 /**
  * 고객 결제 페이지 — 관리자가 발급한 링크 `<site>/<locale>/pay/<token>`.
