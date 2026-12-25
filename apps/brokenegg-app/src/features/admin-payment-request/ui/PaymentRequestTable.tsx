@@ -1,5 +1,5 @@
+import Form from 'next/form';
 import Link from 'next/link';
-import { Search } from 'lucide-react';
 import {
   EFFECTIVE_STATUSES,
   STATUS_LABEL,
@@ -12,6 +12,7 @@ import {
 import type { ListPaymentRequestsResult } from '../model/queries';
 import { CopyLinkButton } from './CopyLinkButton';
 import { FilterPending } from './FilterPending';
+import { SearchSubmit } from './SearchSubmit';
 import styles from './payment-request.module.css';
 
 interface Props {
@@ -39,7 +40,7 @@ export function PaymentRequestTable({ result, basePath, siteUrl, status, q }: Pr
   const now = Date.now();
 
   return (
-    <div>
+    <div className={styles.list}>
       <div className={styles.toolbar}>
         <nav className={styles.chips} aria-label="상태 필터">
           <Link
@@ -62,7 +63,7 @@ export function PaymentRequestTable({ result, basePath, siteUrl, status, q }: Pr
             </Link>
           ))}
         </nav>
-        <form className={styles.search} action={basePath} method="get" role="search">
+        <Form className={styles.search} action={basePath} role="search">
           {status ? <input type="hidden" name="status" value={status} /> : null}
           <input
             id="pr-search"
@@ -74,10 +75,8 @@ export function PaymentRequestTable({ result, basePath, siteUrl, status, q }: Pr
             placeholder="고객사·담당자·이메일·항목"
             maxLength={100}
           />
-          <button type="submit" className={styles.copyBtn} aria-label="검색">
-            <Search size={15} />
-          </button>
-        </form>
+          <SearchSubmit />
+        </Form>
       </div>
 
       {!result.ok ? (

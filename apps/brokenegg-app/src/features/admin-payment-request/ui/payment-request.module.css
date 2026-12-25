@@ -324,6 +324,30 @@
   border-color: #000;
 }
 
+/* 누르는 즉시: 고른 칩을 선택된 모양으로 바꾸고 이전 선택은 푼다. 응답은 기다리지 않는다. */
+.chip:active,
+.copyBtn:active {
+  transform: scale(0.96);
+}
+
+.chips:has(.chipPendingOn) .chipActive {
+  background: #fff;
+  color: #000;
+  border-color: var(--border);
+}
+
+.chips .chip:has(.chipPendingOn) {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+}
+
+/* 새 결과를 기다리는 동안 이전 목록은 흐리게 두고 누르지 못하게 한다. */
+.list:has(.chipPendingOn, .searchPending) .tableCard {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .search {
   display: flex;
   gap: 6px;
@@ -337,6 +361,7 @@
 }
 
 .tableCard {
+  transition: opacity 0.12s ease;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -445,5 +470,22 @@
 
   .card {
     padding: 18px;
+  }
+}
+
+/* 기다리는 동안 도는 아이콘 (검색·발급 버튼) */
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
   }
 }

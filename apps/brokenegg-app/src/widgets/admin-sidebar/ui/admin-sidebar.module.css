@@ -145,6 +145,28 @@
   color: #000;
 }
 
+/* 누르는 즉시 메뉴 선택을 옮긴다. 주소가 바뀔 때까지 기다리지 않는다. */
+.nav:has(.pendingOn) .linkActive {
+  background: transparent;
+  color: #b6b6b9;
+}
+
+.nav .link:has(.pendingOn),
+.nav .subLink:has(.pendingOn) {
+  background: #fff;
+  color: #000;
+}
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
 .footer {
   border-top: 1px solid #1c1c1e;
   padding-top: 14px;

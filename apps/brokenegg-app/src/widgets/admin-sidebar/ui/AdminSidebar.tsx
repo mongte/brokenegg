@@ -2,9 +2,10 @@
 
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Loader2, LogOut } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { adminNav, adminHref } from '@/shared/config/admin';
 import { logoutAction } from '@/features/admin-auth';
+import { LogoutButton } from './LogoutButton';
 import styles from './admin-sidebar.module.css';
 
 interface AdminSidebarProps {
@@ -103,10 +104,7 @@ export function AdminSidebar({ locale, username }: AdminSidebarProps) {
         </div>
         <form action={logoutAction}>
           <input type="hidden" name="locale" value={locale} />
-          <button type="submit" className={styles.logout}>
-            <LogOut size={15} />
-            <span>로그아웃</span>
-          </button>
+          <LogoutButton />
         </form>
       </div>
     </aside>

@@ -360,7 +360,7 @@ export function PaymentRequestForm({ listHref }: { listHref: string }) {
         {!done ? (
           <div className={styles.actions}>
             <button type="submit" className={styles.primary} disabled={pending}>
-              {pending ? <Loader2 size={16} /> : <Link2 size={16} />}
+              {pending ? <Loader2 size={16} className={styles.spin} /> : <Link2 size={16} />}
               {pending ? '발급 중…' : '결제 링크 발급'}
             </button>
             <Link href={listHref} className={styles.secondary}>
