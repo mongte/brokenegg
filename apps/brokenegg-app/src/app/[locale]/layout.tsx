@@ -8,7 +8,7 @@ import {
   SITE_URL,
   NAVER_SITE_VERIFICATION,
   buildMetadata,
-  organizationJsonLd,
+  siteJsonLd,
 } from '@/shared/seo';
 import { DemoRequestModal } from '@/features/demo-request';
 
@@ -51,6 +51,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   // 정적 렌더링 활성화 (서버 컴포넌트의 useTranslations가 동작하도록)
   setRequestLocale(locale);
+  const jsonLd = await siteJsonLd(locale);
 
   return (
     <html lang={locale}>
@@ -68,7 +69,7 @@ export default async function LocaleLayout({
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body>

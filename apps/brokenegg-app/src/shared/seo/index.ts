@@ -4,6 +4,6 @@ export {
   OG_IMAGE,
   NAVER_SITE_VERIFICATION,
   buildMetadata,
-  organizationJsonLd,
+  siteJsonLd,
   type MetaKey,
 } from './metadata';

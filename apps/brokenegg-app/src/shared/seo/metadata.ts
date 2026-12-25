@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
+import { siteConfig } from '@/shared/config/site';
 
 /** 운영 도메인(canonical·OG 절대 URL 기준). 배포 도메인이 다르면 NEXT_PUBLIC_SITE_URL로 덮어쓴다. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.brokenegg.co.kr').replace(
@@ -65,33 +66,52 @@ export async function buildMetadata(
   };
 }
 
-/** 조직(Organization) 구조화 데이터(JSON-LD). 검색결과 리치 표시용. */
-export function organizationJsonLd() {
+/**
+ * 사이트 공통 구조화 데이터(JSON-LD) — 조직(Organization) + 사이트(WebSite).
+ * 한글 상호로 검색해도 같은 회사로 인식되도록 alternateName 을 넣는다.
+ * 연락처·사업자번호는 푸터에 공개된 값과 같은 출처(siteConfig)를 쓴다.
+ */
+export async function siteJsonLd(locale: string) {
+  const t = await getTranslations({ locale, namespace: 'meta' });
+  const organizationId = `${SITE_URL}/#organization`;
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: SITE_NAME,
-    legalName: '주식회사 브로큰에그',
-    url: SITE_URL,
-    logo: `${SITE_URL}${OG_IMAGE}`,
-    foundingDate: '2023-07-20',
-    founders: [{ '@type': 'Person', name: '이상문' }],
-    description:
-      '반응형 3D 인터랙션 시뮬레이션 · XR 산업안전 교육 솔루션을 만드는 기업.',
-    knowsAbout: [
-      '3D simulation',
-      'interactive 3D',
-      '3D product visualization',
-      'digital twin',
-      'XR',
-      'VR',
-      'AR',
-      'industrial safety training',
-      'WebGL',
-      '3D 시뮬레이션',
-      '반응형 3D',
-      'XR 산업안전 교육',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': organizationId,
+        name: SITE_NAME,
+        alternateName: ['브로큰에그', 'Broken Egg Inc.'],
+        legalName: '주식회사 브로큰에그',
+        url: SITE_URL,
+        logo: `${SITE_URL}${OG_IMAGE}`,
+        description: t('description'),
+        foundingDate: '2023-07-20',
+        founder: { '@type': 'Person', name: '이상문' },
+        taxID: siteConfig.contact.businessNumber,
+        email: siteConfig.contact.email,
+        telephone: siteConfig.contact.phone.replace(/^0/, '+82-'),
+        address: {
+          '@type': 'PostalAddress',
+          addressCountry: 'KR',
+          postalCode: '15455',
+          addressRegion: '경기도',
+          addressLocality: '안산시 단원구',
+          streetAddress: '원포공원1로 59, A동 5층 초지캠프 16호',
+        },
+        knowsAbout: (t.raw('keywords') as string[]).filter(
+          (keyword) => keyword !== SITE_NAME && keyword !== '브로큰에그',
+        ),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        alternateName: '브로큰에그',
+        inLanguage: [...routing.locales],
+        publisher: { '@id': organizationId },
+      },
     ],
-    sameAs: [SITE_URL],
   };
 }

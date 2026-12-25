@@ -24,6 +24,8 @@ const CDN_BASE = process.env.NEXT_PUBLIC_GODOT_CDN_BASE?.replace(/\/$/, '');
  */
 export const metadata = {
   robots: { index: false, follow: false },
+  // 레이아웃의 홈 canonical 을 물려받지 않게 한다(noindex 와 신호가 충돌).
+  alternates: { canonical: null },
 };
 
 // 매 요청마다 에셋 존재를 확인 → 어드민 업로드만으로 새 id 가 즉시 동작(재배포 불필요).

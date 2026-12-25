@@ -8,6 +8,8 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: '새 비밀번호 설정 · Broken Egg Admin',
   robots: { index: false, follow: false },
+  // 레이아웃의 홈 canonical 을 물려받지 않게 한다(noindex 와 신호가 충돌).
+  alternates: { canonical: null },
 };
 
 /**
