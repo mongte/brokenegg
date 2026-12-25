@@ -84,7 +84,7 @@ describe('buildViewerUrl with resolved bases', () => {
     const base = resolveViewerSiteBase({ VERCEL_ENV: 'production', NODE_ENV: 'production' });
     assert.equal(
       buildViewerUrl(base, 'ko', 'poim'),
-      'https://brokenegg.co.kr/ko/viewer/poim'
+      'https://www.brokenegg.co.kr/ko/viewer/poim'
     );
   });
 });

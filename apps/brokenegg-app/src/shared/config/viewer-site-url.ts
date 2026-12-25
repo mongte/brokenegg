@@ -3,7 +3,7 @@
  * SEO canonical 과 분리: 로컬에서 unset 일 때 prod 로 폴백하지 않는다.
  */
 
-export const PROD_VIEWER_SITE_URL = 'https://brokenegg.co.kr';
+export const PROD_VIEWER_SITE_URL = 'https://www.brokenegg.co.kr';
 export const LOCAL_VIEWER_SITE_URL = 'http://localhost:3000';
 
 export interface ViewerSiteBaseEnv {

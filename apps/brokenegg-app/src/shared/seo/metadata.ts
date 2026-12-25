@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 
 /** 운영 도메인(canonical·OG 절대 URL 기준). 배포 도메인이 다르면 NEXT_PUBLIC_SITE_URL로 덮어쓴다. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://brokenegg.co.kr').replace(
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.brokenegg.co.kr').replace(
   /\/$/,
   '',
 );
