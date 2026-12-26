@@ -6,7 +6,7 @@
  * 문구를 바꾸면 TERMS_VERSION 을 올린다. 결제 기록(payments.terms_version)에는
  * 고객이 그때 본 버전이 남으므로, 예전 버전 문구도 위키에 남겨 둔다.
  */
-export const TERMS_VERSION = '2026-12-11-draft';
+export const TERMS_VERSION = '2026-12-26';
 
 export const CONSENT_KEYS = ['delivery', 'copyright', 'hosting', 'refund', 'privacy'] as const;
 export type ConsentKey = (typeof CONSENT_KEYS)[number];

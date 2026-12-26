@@ -17,3 +17,13 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.legalLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.legalLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

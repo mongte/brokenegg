@@ -1,0 +1,104 @@
+.head {
+  padding: 72px 40px 64px;
+}
+
+.title {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.date {
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.intro {
+  margin-top: 16px;
+  max-width: 760px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 860px);
+  gap: 24px 56px;
+  padding: 40px;
+  border-top: 1px solid var(--border);
+}
+
+.section h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.blocks ul {
+  list-style: disc;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preLine {
+  white-space: pre-line;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.tableWrap table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tableWrap th,
+.tableWrap td {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tableWrap thead th {
+  background: var(--accent-bg);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .head {
+    padding: 48px 24px 40px;
+  }
+
+  .section {
+    padding: 32px 24px;
+  }
+}

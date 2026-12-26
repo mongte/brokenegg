@@ -50,6 +50,16 @@
         "product catalog"
       ]
     },
+    "privacy": {
+      "title": "Privacy Policy | Broken Egg",
+      "description": "How Broken Egg Inc. handles personal information: items, purposes, retention, processors, overseas transfer and your rights.",
+      "keywords": []
+    },
+    "terms": {
+      "title": "Terms of Service | Broken Egg",
+      "description": "Contract, payment, delivery, cancellation, refund and copyright terms for Broken Egg's 3D content production services.",
+      "keywords": []
+    },
     "about": {
       "title": "Company | Broken Egg Inc.",
       "description": "About Broken Egg Inc. — overview, growth timeline, leadership, and academic-industry partners of a responsive 3D simulation and XR solutions company.",
@@ -311,6 +321,10 @@
   "finalCta": {
     "title1": "Experience Broken Egg's",
     "title2": "future-ready solutions today."
+  },
+  "legal": {
+    "effective": "Effective date: {date}",
+    "draft": "Draft · effective date not set"
   },
   "footer": {
     "copyright": "© 2024 Broken Egg Inc. All Rights Reserved.",

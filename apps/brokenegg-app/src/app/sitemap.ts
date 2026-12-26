@@ -1,9 +1,15 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/shared/seo';
+import { LEGAL_EFFECTIVE_DATE } from '@/shared/config/legal';
 import { routing } from '@/i18n/routing';
 
 /** 사이트맵에 포함할 로케일 뒤 경로. */
-const PATHS = ['', '/cases', '/about'];
+const PATHS = [
+  '',
+  '/cases',
+  '/about',
+  ...(LEGAL_EFFECTIVE_DATE ? ['/privacy', '/terms'] : []),
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return routing.locales.flatMap((locale) =>

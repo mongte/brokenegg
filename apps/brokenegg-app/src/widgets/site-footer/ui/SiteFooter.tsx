@@ -1,10 +1,10 @@
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { siteConfig } from '@/shared/config/site';
 import styles from './site-footer.module.css';
 
 export function SiteFooter() {
   const t = useTranslations('footer');
-  const links = [t('privacy'), t('terms'), t('contact')];
   const { email, phone, businessNumber } = siteConfig.contact;
   return (
     <footer>
@@ -29,9 +29,13 @@ export function SiteFooter() {
       </address>
       <div>{t('copyright')}</div>
       <div style={{ display: 'flex', gap: '24px' }}>
-        {links.map((link) => (
-          <span key={link}>{link}</span>
-        ))}
+        <Link href="/privacy" className={styles.legalLink}>
+          <strong>{t('privacy')}</strong>
+        </Link>
+        <Link href="/terms" className={styles.legalLink}>
+          {t('terms')}
+        </Link>
+        <span>{t('contact')}</span>
       </div>
       <div>{t('ref')}</div>
     </footer>
