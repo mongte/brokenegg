@@ -1,7 +1,11 @@
 import 'server-only';
 import { PaymentError, type Payment, type PaymentCancellation } from '@portone/server-sdk/payment';
 import { createSupabaseAdmin, type AdminSupabase } from '@/shared/api/supabase-admin';
+import { SITE_URL } from '@/shared/seo';
+import type { Currency } from '../model/types';
 import { planRefundSettlements, type CancellationInfo } from '../lib/reconcile-refunds';
+import type { PaymentNotice } from '../lib/payment-mail';
+import { notifyAdmin } from './notify-admin';
 import { getPortOneConfig, portonePayments } from './portone';
 
 /**
@@ -15,7 +19,7 @@ import { getPortOneConfig, portonePayments } from './portone';
  *   - 관리자 환불 뒤, 그리고 상세 화면의 「포트원에서 다시 조회」
  *
  * 멱등: 상태 변경은 「바뀌기 전 상태」를 조건으로 건 update 로만 하고,
- * 실제로 바뀐 행이 있을 때만 이벤트를 남긴다. 그래서 웹훅과 브라우저가 동시에 와도 기록이 한 번만 남는다.
+ * 실제로 바뀐 행이 있을 때만 이벤트를 남기고 관리자에게 메일로 알린다. 그래서 웹훅과 브라우저가 동시에 와도 기록이 한 번만 남는다.
  */
 /** 처리 기록(payment_events.actor)에 남는 주체. 관리자 환불 뒤 확인은 `admin:<이메일>`. */
 export type SyncActor = 'customer' | 'webhook' | 'redirect' | `admin:${string}`;
@@ -33,7 +37,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
 
   const { data: row, error: rowError } = await db
     .from('payments')
-    .select('id, request_id, status, amount, currency, cancelled_amount, payment_requests!inner(id, status)')
+    .select('id, request_id, status, amount, currency, cancelled_amount, payment_requests!inner(id, status, client_company, title)')
     .eq('portone_payment_id', paymentId)
     .maybeSingle();
   if (rowError) {
@@ -63,6 +67,18 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
       payload: { paymentId, ...payload },
     });
 
+  const notify = (notice: PaymentNotice) =>
+    notifyAdmin(notice, {
+      requestId: row.request_id,
+      paymentId,
+      company: request.client_company,
+      title: request.title,
+      requestAmount: row.amount,
+      currency: row.currency as Currency,
+      test: 'channel' in payment && payment.channel?.type === 'TEST',
+      siteUrl: SITE_URL,
+    });
+
   switch (payment.status) {
     case 'PAID': {
       // 금액·통화·상점이 DB 와 다르면 결제 완료로 인정하지 않는다 (위변조·설정 실수 방어).
@@ -77,6 +93,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
             expected: { amount: row.amount, currency: row.currency },
             actual: { amount: payment.amount.total, currency: payment.currency, storeId: payment.storeId },
           });
+          notify({ kind: 'mismatch' });
         }
         console.error('[checkout] PAID payment does not match request', paymentId);
         return { ok: true, paymentStatus: 'failed', requestStatus: request.status };
@@ -99,6 +116,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
         // 같은 요청에 이미 성공한 결제가 있다(두 창에서 동시에 결제) → 이 결제는 관리자가 환불해야 한다.
         if (error.code === '23505') {
           await event('payment.duplicate', { amount: payment.amount.total, currency: payment.currency });
+          notify({ kind: 'duplicate', amount: payment.amount.total });
           console.error('[checkout] duplicate successful payment for request', row.request_id, paymentId);
           return { ok: true, paymentStatus: row.status, requestStatus: request.status };
         }
@@ -123,8 +141,15 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
           // 결제 중에 링크가 취소·만료 처리됐다면 관리자가 확인해야 한다.
           requestWasOpen: requestStatus === 'paid',
         });
+        notify({
+          kind: 'paid',
+          amount: payment.amount.total,
+          at: payment.paidAt,
+          method: methodName(payment.method?.type),
+          requestWasOpen: requestStatus === 'paid',
+        });
       }
-      await settleOpenRefunds(db, row.id, payment.cancellations, event);
+      await settleOpenRefunds(db, row.id, payment.cancellations, event, notify);
       return { ok: true, paymentStatus: 'paid', requestStatus, cancelledAmount: 0 };
     }
 
@@ -151,7 +176,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
         console.error('[checkout] cancel sync failed', error.message);
         return { ok: false, error: 'db' };
       }
-      await settleOpenRefunds(db, row.id, payment.cancellations, event);
+      await settleOpenRefunds(db, row.id, payment.cancellations, event, notify);
       let requestStatus = request.status;
       if (updated.length > 0) {
         const nextRequest = full ? 'refunded' : 'partially_refunded';
@@ -166,6 +191,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
           cancelledAmount: cancelled,
           currency: payment.currency,
         });
+        notify({ kind: 'refunded', amount: cancelled - row.cancelled_amount, totalCancelled: cancelled, full });
       }
       return {
         ok: true,
@@ -186,7 +212,8 @@ async function settleOpenRefunds(
   db: AdminSupabase,
   paymentRowId: string,
   cancellations: readonly PaymentCancellation[] | undefined,
-  event: (type: string, payload: Record<string, unknown>) => PromiseLike<unknown>
+  event: (type: string, payload: Record<string, unknown>) => PromiseLike<unknown>,
+  notify: (notice: PaymentNotice) => void
 ): Promise<void> {
   const { data: rows, error } = await db
     .from('payment_refunds')
@@ -237,6 +264,10 @@ async function settleOpenRefunds(
         cancellationId: s.cancellationId,
         reason: s.failureReason,
       });
+      // 성공은 결제 상태가 바뀔 때 「환불」로 알린다. 뒤늦은 실패는 아무도 화면을 보고 있지 않을 수 있어 여기서 알린다.
+      if (s.status === 'failed') {
+        notify({ kind: 'refund_failed', amount: changed[0].amount, refundId: s.refundId, reason: s.failureReason ?? null });
+      }
     }
   }
 }

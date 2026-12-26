@@ -68,7 +68,7 @@
     "short": "EN"
   },
   "header": {
-    "demoRequest": "DEMO REQUEST",
+    "demoRequest": "CONSULTATION",
     "menu": {
       "label": "Menu",
       "open": "Open menu",
@@ -79,7 +79,7 @@
     }
   },
   "common": {
-    "demoRequest": "Request a Demo",
+    "demoRequest": "Request a Consultation",
     "viewServices": "Explore Services"
   },
   "hero": {
@@ -331,8 +331,8 @@
     }
   },
   "demo": {
-    "badge": "DEMO REQUEST",
-    "title": "Request a demo",
+    "badge": "CONSULTATION",
+    "title": "Request a consultation",
     "desc": "Curious about the product or how to adopt it? Leave a note and we'll reply within 1–2 business days.",
     "company": "Company",
     "name": "Name",
@@ -346,7 +346,7 @@
     "messagePh": "Tell us your goals, timeline, and any questions.",
     "consentTitle": "Consent to collection & use of personal data",
     "consentLabel": "I agree to the collection and use of my personal data.",
-    "policy": "Broken Egg collects and uses your personal data as follows, to confirm and respond to your demo request.\n\n1. Items collected: company, name, contact, email, message\n2. Purpose: confirming and responding to the demo request\n3. Retention: kept for 1 year after the inquiry is resolved, then destroyed\n4. You may decline consent; if you do, acceptance of your demo request may be limited.",
+    "policy": "Broken Egg collects and uses your personal data as follows, to confirm and respond to your consultation request.\n\n1. Items collected: company, name, contact, email, message\n2. Purpose: confirming and responding to the consultation request\n3. Retention: kept for 1 year after the inquiry is resolved, then destroyed\n4. You may decline consent; if you do, acceptance of your consultation request may be limited.",
     "submit": "Send",
     "submitting": "Sending…",
     "successBadge": "SENT",

@@ -1,4 +1,4 @@
-/** 데모 요청 폼이 수집하는 입력값. 모달 상태와 API 페이로드가 공유한다. */
+/** 상담 신청 폼이 수집하는 입력값. 모달 상태와 API 페이로드가 공유한다. */
 export interface DemoRequestForm {
   company: string;
   name: string;

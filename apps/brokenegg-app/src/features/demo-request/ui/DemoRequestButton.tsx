@@ -14,8 +14,8 @@ interface DemoRequestButtonProps {
 }
 
 /**
- * "데모 요청" CTA. 헤더·히어로·최종 CTA에서 재사용.
- * 클릭 시 공용 데모 요청 모달을 연다(openDemoModal()).
+ * "상담 신청" CTA. 헤더·히어로·최종 CTA에서 재사용.
+ * 클릭 시 공용 상담 신청 모달을 연다(openDemoModal()).
  * 라벨은 next-intl로 다국어 처리 — badge 변형은 헤더용 짧은 라벨을 쓴다.
  */
 export function DemoRequestButton({ variant = 'primary', label, style }: DemoRequestButtonProps) {

@@ -33,7 +33,7 @@ function formatDateTime(iso: string, locale: string): string {
 /**
  * 고객 결제 페이지 `/[locale]/pay/[token]`.
  * 결제 가능(pending)하면 청구 내용 + 결제 폼, 아니면 청구 내용 + 상태 안내를 보여 준다.
- * 사이트 헤더(메뉴·데모 요청)는 결제에 집중하도록 빼고 로고만 둔다.
+ * 사이트 헤더(메뉴·상담 신청)는 결제에 집중하도록 빼고 로고만 둔다.
  */
 export function PayPage({ token, lookup, initialFailure = null }: Props) {
   const t = useTranslations('pay');

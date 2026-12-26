@@ -24,7 +24,7 @@ const SANITIZERS: Partial<Record<keyof DemoRequestForm, (v: string) => string>> 
 };
 
 /**
- * 데모 요청 모달. layout에 한 번만 마운트되고, 어디서든 openDemoModal() 신호를 받아 열린다.
+ * 상담 신청 모달. layout에 한 번만 마운트되고, 어디서든 openDemoModal() 신호를 받아 열린다.
  * 전송 시 /api/demo-request 로 POST → 서버가 메일 발송. 카피는 next-intl로 다국어 처리.
  */
 export function DemoRequestModal() {
