@@ -1,11 +1,15 @@
 import 'server-only';
 import { PaymentError, type Payment, type PaymentCancellation } from '@portone/server-sdk/payment';
 import { createSupabaseAdmin, type AdminSupabase } from '@/shared/api/supabase-admin';
+import { siteConfig } from '@/shared/config/site';
 import { SITE_URL } from '@/shared/seo';
 import type { Currency } from '../model/types';
 import { planRefundSettlements, type CancellationInfo } from '../lib/reconcile-refunds';
+import type { CustomerNotice } from '../lib/customer-mail';
 import type { PaymentNotice } from '../lib/payment-mail';
-import { notifyAdmin } from './notify-admin';
+import { buildPaymentLinkUrl } from '../lib/status';
+import { requestNumber } from '../lib/token';
+import { notifyAdmin, notifyCustomer } from './notify';
 import { getPortOneConfig, portonePayments } from './portone';
 
 /**
@@ -19,7 +23,7 @@ import { getPortOneConfig, portonePayments } from './portone';
  *   - 관리자 환불 뒤, 그리고 상세 화면의 「포트원에서 다시 조회」
  *
  * 멱등: 상태 변경은 「바뀌기 전 상태」를 조건으로 건 update 로만 하고,
- * 실제로 바뀐 행이 있을 때만 이벤트를 남기고 관리자에게 메일로 알린다. 그래서 웹훅과 브라우저가 동시에 와도 기록이 한 번만 남는다.
+ * 실제로 바뀐 행이 있을 때만 이벤트를 남기고 관리자·결제자에게 메일로 알린다. 그래서 웹훅과 브라우저가 동시에 와도 기록이 한 번만 남는다.
  */
 /** 처리 기록(payment_events.actor)에 남는 주체. 관리자 환불 뒤 확인은 `admin:<이메일>`. */
 export type SyncActor = 'customer' | 'webhook' | 'redirect' | `admin:${string}`;
@@ -37,7 +41,9 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
 
   const { data: row, error: rowError } = await db
     .from('payments')
-    .select('id, request_id, status, amount, currency, cancelled_amount, payment_requests!inner(id, status, client_company, title)')
+    .select(
+      'id, request_id, status, amount, currency, cancelled_amount, payer_name, payer_email, payment_requests!inner(id, status, client_company, title, locale, token)'
+    )
     .eq('portone_payment_id', paymentId)
     .maybeSingle();
   if (rowError) {
@@ -67,6 +73,7 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
       payload: { paymentId, ...payload },
     });
 
+  const isTest = 'channel' in payment && payment.channel?.type === 'TEST';
   const notify = (notice: PaymentNotice) =>
     notifyAdmin(notice, {
       requestId: row.request_id,
@@ -75,9 +82,23 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
       title: request.title,
       requestAmount: row.amount,
       currency: row.currency as Currency,
-      test: 'channel' in payment && payment.channel?.type === 'TEST',
+      test: isTest,
       siteUrl: SITE_URL,
     });
+  const notifyPayer = (notice: CustomerNotice) => {
+    if (!row.payer_email) return;
+    notifyCustomer(row.payer_email, notice, {
+      paymentId,
+      locale: request.locale,
+      payerName: row.payer_name,
+      title: request.title,
+      requestNo: requestNumber(row.request_id),
+      currency: row.currency as Currency,
+      test: isTest,
+      payUrl: buildPaymentLinkUrl(SITE_URL, request.locale, request.token),
+      contactEmail: siteConfig.contact.email,
+    });
+  };
 
   switch (payment.status) {
     case 'PAID': {
@@ -148,6 +169,8 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
           method: methodName(payment.method?.type),
           requestWasOpen: requestStatus === 'paid',
         });
+        // 취소한 링크로 들어온 결제는 관리자가 먼저 확인한다 → 고객에게 「완료」라고 보내지 않는다.
+        if (requestStatus === 'paid') notifyPayer({ kind: 'paid', amount: payment.amount.total, at: payment.paidAt });
       }
       await settleOpenRefunds(db, row.id, payment.cancellations, event, notify);
       return { ok: true, paymentStatus: 'paid', requestStatus, cancelledAmount: 0 };
@@ -191,7 +214,9 @@ export async function syncPaymentFromPortOne(paymentId: string, actor: SyncActor
           cancelledAmount: cancelled,
           currency: payment.currency,
         });
-        notify({ kind: 'refunded', amount: cancelled - row.cancelled_amount, totalCancelled: cancelled, full });
+        const refunded = { kind: 'refunded', amount: cancelled - row.cancelled_amount, totalCancelled: cancelled, full } as const;
+        notify(refunded);
+        notifyPayer(refunded);
       }
       return {
         ok: true,

@@ -7,8 +7,13 @@ export function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** 관리자 알림 메일 공통 모양: 제목 + 이름·값 표. extraHtml 은 이미 안전한 HTML 이어야 한다. */
-export function mailTable(title: string, rows: readonly (readonly [string, string])[], extraHtml = ''): string {
+/** 알림 메일 공통 모양: 제목 + (소개) + 이름·값 표 + (덧붙임). introHtml·extraHtml 은 이미 안전한 HTML 이어야 한다. */
+export function mailTable(
+  title: string,
+  rows: readonly (readonly [string, string])[],
+  extraHtml = '',
+  introHtml = ''
+): string {
   const trs = rows
     .map(
       ([k, v]) =>
@@ -19,6 +24,7 @@ export function mailTable(title: string, rows: readonly (readonly [string, strin
   return (
     `<div style="font-family:system-ui,sans-serif;max-width:560px">` +
     `<h2 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h2>` +
+    introHtml +
     `<table style="border-collapse:collapse;width:100%;border:1px solid #e0e0e0">${trs}</table>` +
     extraHtml +
     `</div>`
