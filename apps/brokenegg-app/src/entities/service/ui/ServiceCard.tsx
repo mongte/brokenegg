@@ -10,7 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type TransitionEvent,
 } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/shared/ui/badge';
 import type { Service } from '../model/types';
@@ -35,6 +35,8 @@ export function ServiceCard({
   compact = false,
 }: ServiceCardProps) {
   const t = useTranslations('servicePreview');
+  const locale = useLocale();
+  const image = (locale === 'en' && service.imageEn) || service.image;
   const isLink = Boolean(service.href);
   const interactive = isLink || Boolean(onSelect);
 
@@ -77,7 +79,7 @@ export function ServiceCard({
     <>
       {/* 가로형 이미지를 세로 카드에 잘림 없이 담기: 같은 이미지를 흐리게 깔아 빈 공간을 채우고 원본은 contain. */}
       <Image
-        src={service.image}
+        src={image}
         alt=""
         aria-hidden
         fill
@@ -85,7 +87,7 @@ export function ServiceCard({
         className={styles['service-backdrop']}
       />
       <Image
-        src={service.image}
+        src={image}
         alt={service.name}
         fill
         sizes="(max-width: 1024px) 100vw, 25vw"
