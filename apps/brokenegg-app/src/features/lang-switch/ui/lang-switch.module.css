@@ -45,6 +45,14 @@
   animation: lang-in 0.16s ease;
 }
 
+/* 헤더가 줄바꿈되면 버튼이 화면 왼쪽에 놓인다. 버튼 왼쪽 끝에 맞춰 열어 메뉴가 잘리지 않게 한다. */
+@media (max-width: 1024px) {
+  .lang-menu {
+    right: auto;
+    left: 0;
+  }
+}
+
 @keyframes lang-in {
   from {
     opacity: 0;
